@@ -52,13 +52,9 @@
               <span>Receptionist: <strong>Sarah M.</strong></span>
               <span class="chevron">⌄</span>
             </div>
+            <button class="topbar-chip" id="logout-button" type="button">Sign out</button>
           </div>
         </header>
-
-        <div class="demo-banner" id="demo-banner" role="note" hidden>
-          <strong>Public read-only demo:</strong>
-          This site uses sample records. Do not enter real patient information. Changes cannot be saved.
-        </div>
 
         <main id="main-content" class="main-content" tabindex="-1">
           <div class="loading-state">Loading your dashboard…</div>
@@ -67,6 +63,7 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/session.js"></script>
     <script src="/app.js" type="module"></script>
   </body>
 </html>

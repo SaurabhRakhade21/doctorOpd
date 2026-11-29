@@ -9,5 +9,9 @@ services:
     envVars:
       - key: DEMO_READ_ONLY
         value: "true"
+      - key: LOGIN_USERNAME
+        value: psskb
+      - key: LOGIN_PASSWORD
+        sync: false
       - key: DATABASE_URL
         sync: false

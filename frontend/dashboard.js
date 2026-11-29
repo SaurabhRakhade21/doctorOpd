@@ -28,7 +28,6 @@ class Dashboard {
       // If the server cannot tell us the mode, keep the screen read-only for safety.
       this.readOnlyDemo = true;
     }
-    document.querySelector("#demo-banner").hidden = !this.readOnlyDemo;
     await this.showPage("dashboard");
   }
 
