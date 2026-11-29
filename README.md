@@ -52,6 +52,8 @@ npm start
 
 Open **http://localhost:3000** in your browser.
 
+The local demo login is username `psskb`, password `psskb`. Set `LOGIN_USERNAME` and `LOGIN_PASSWORD` in your environment to use different values. Sessions expire after 30 minutes without activity.
+
 ## Deploy a public demo
 
 For the free, read-only demo setup, follow [DEPLOYMENT.md](DEPLOYMENT.md). It creates a separate database containing only the sample data and blocks changes from public users.
