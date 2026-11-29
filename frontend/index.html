@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>MediOPD Care | Receptionist Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#dashboard" aria-label="MediOPD Care home">
+          <span class="brand-mark">M</span>
+          <span>MediOPD Care</span>
+        </a>
+
+        <nav class="side-nav" aria-label="Main navigation">
+          <button class="nav-link active" data-page="dashboard">
+            <span class="nav-icon">▦</span>Dashboard
+          </button>
+          <button class="nav-link" data-page="registration">
+            <span class="nav-icon">＋</span>Patient Registration
+          </button>
+          <button class="nav-link" data-page="doctors">
+            <span class="nav-icon">✚</span>Doctor Availability
+          </button>
+          <button class="nav-link" data-page="history">
+            <span class="nav-icon">▤</span>Patient History &amp; EHR
+          </button>
+          <button class="nav-link" data-page="follow-ups">
+            <span class="nav-icon">◷</span>Follow-up Manager
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="desk-dot"></span>
+          <span>Reception Desk #3</span>
+        </div>
+      </aside>
+
+      <div class="content-shell">
+        <header class="topbar">
+          <div class="topbar-title">Receptionist Dashboard</div>
+          <div class="topbar-actions">
+            <button class="topbar-chip" id="follow-up-shortcut">
+              <span class="notification-dot"></span>
+              Follow-up Alerts <span class="alert-count" id="follow-up-count">0</span>
+            </button>
+            <div class="user-chip">
+              <span class="avatar">SM</span>
+              <span>Receptionist: <strong>Sarah M.</strong></span>
+              <span class="chevron">⌄</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="demo-banner" id="demo-banner" role="note" hidden>
+          <strong>Public read-only demo:</strong>
+          This site uses sample records. Do not enter real patient information. Changes cannot be saved.
+        </div>
+
+        <main id="main-content" class="main-content" tabindex="-1">
+          <div class="loading-state">Loading your dashboard…</div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+services:
+  database:
+    image: postgres:16
+    container_name: mediopd-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mediopd
+      POSTGRES_USER: mediopd_user
+      POSTGRES_PASSWORD: mediopd_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - mediopd_data:/var/lib/postgresql/data
+
+volumes:
+  mediopd_data:

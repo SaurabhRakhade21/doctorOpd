@@ -1,0 +1,169 @@
+import { dashboardPageMethods } from "./modules/dashboard-page.js";
+import { patientRegistrationMethods } from "./modules/patient-registration.js";
+import { appointmentBookingMethods } from "./modules/appointment-booking.js";
+import { patientHistoryMethods } from "./modules/patient-history.js";
+import { followUpsMethods } from "./modules/follow-ups.js";
+
+class Dashboard {
+  constructor() {
+    this.main = document.querySelector("#main-content");
+    this.activePage = "dashboard";
+    this.doctors = [];
+    this.selectedPatient = null;
+    this.patientSearchText = "";
+    this.selectedSlot = null;
+    this.lastAppointment = null;
+    this.patientHistoryData = null;
+    this.editingFollowUp = null;
+    this.readOnlyDemo = false;
+    this.toastTimer = null;
+    this.connectNavigation();
+  }
+
+  async start() {
+    try {
+      const config = await this.getJson("/app-config");
+      this.readOnlyDemo = config.readOnlyDemo === true;
+    } catch (error) {
+      // If the server cannot tell us the mode, keep the screen read-only for safety.
+      this.readOnlyDemo = true;
+    }
+    document.querySelector("#demo-banner").hidden = !this.readOnlyDemo;
+    await this.showPage("dashboard");
+  }
+
+  connectNavigation() {
+    document.querySelectorAll(".nav-link").forEach((button) => {
+      button.addEventListener("click", () => this.showPage(button.dataset.page));
+    });
+    document.querySelector("#follow-up-shortcut").addEventListener("click", () => {
+      this.showPage("follow-ups");
+    });
+  }
+
+  async getJson(url, options = {}) {
+    const response = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+    return data;
+  }
+
+  async showPage(page) {
+    this.activePage = page;
+    if (page === "registration") this.selectedPatient = null;
+    const pageTitles = {
+      dashboard: "Receptionist Dashboard",
+      registration: "Patient Identification & Registration",
+      doctors: "Doctor Availability & Slot Booking",
+      history: "Patient History & Medical Records",
+      "follow-ups": "Follow-up Management & Notification",
+      confirmation: "Appointment Confirmation",
+    };
+    document.querySelector(".topbar-title").textContent = pageTitles[page] || "MediOPD Care";
+    document.querySelectorAll(".nav-link").forEach((button) => {
+      button.classList.toggle("active", button.dataset.page === page);
+    });
+    this.main.innerHTML = '<div class="loading-state">Loading…</div>';
+
+    try {
+      if (page === "dashboard") await this.renderDashboard();
+      if (page === "registration") await this.renderRegistration();
+      if (page === "doctors") await this.renderDoctors();
+      if (page === "history") await this.renderHistory();
+      if (page === "follow-ups") await this.renderFollowUps();
+      if (page === "confirmation") await this.renderConfirmation();
+      this.applyReadOnlyDemo();
+      this.main.focus({ preventScroll: true });
+    } catch (error) {
+      this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>Check that PostgreSQL and the Python API are running.</div>`;
+    }
+  }
+
+  applyReadOnlyDemo() {
+    if (!this.readOnlyDemo) return;
+
+    // Keep sample records browseable, but remove controls that suggest saving changes.
+    this.main.querySelectorAll(
+      ".new-patient-panel, .follow-up-form-panel, #new-patient-form, #follow-up-form, " +
+      '[form="follow-up-form"], #confirm-slot-button, [data-action="register"], ' +
+      '[data-action="schedule-follow-up"], [data-action="new-follow-up"], ' +
+      "[data-edit-follow-up], [data-modify-follow-up]",
+    ).forEach((element) => {
+      element.hidden = true;
+    });
+  }
+
+  pageHeading(title, description, actions = "") {
+    return `
+      <div class="page-heading">
+        <div class="heading-copy"><h1>${title}</h1><p>${description}</p></div>
+        ${actions ? `<div class="heading-actions">${actions}</div>` : ""}
+      </div>`;
+  }
+
+  connectHistoryButtons() {
+    this.main.querySelectorAll("[data-patient-id]").forEach((button) => {
+      button.addEventListener("click", () => this.openPatientHistory(button.dataset.patientId));
+    });
+  }
+
+  statusClass(status) {
+    if (status === "Completed") return "status-completed";
+    if (status === "In Consultation") return "status-consultation";
+    return "status-waiting";
+  }
+
+  formatTime(value) {
+    if (!value) return "—";
+    const [hourText, minuteText] = String(value).slice(0, 5).split(":");
+    const hour = Number(hourText);
+    const suffix = hour >= 12 ? "PM" : "AM";
+    return `${String(hour % 12 || 12).padStart(2, "0")}:${minuteText} ${suffix}`;
+  }
+
+  formatDate(value) {
+    const date = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(date);
+  }
+
+  today() {
+    const localNow = new Date();
+    const year = localNow.getFullYear();
+    const month = String(localNow.getMonth() + 1).padStart(2, "0");
+    const day = String(localNow.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  initials(name) {
+    return String(name).replace(/^Dr\.\s*/i, "").split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+  }
+
+  escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[character]);
+  }
+
+  showToast(message) {
+    const toast = document.querySelector("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+  }
+}
+
+Object.assign(
+  Dashboard.prototype,
+  dashboardPageMethods,
+  patientRegistrationMethods,
+  appointmentBookingMethods,
+  patientHistoryMethods,
+  followUpsMethods,
+);
+
+export { Dashboard };
