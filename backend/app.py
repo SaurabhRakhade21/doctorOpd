@@ -31,7 +31,13 @@ def create_app():
                 detail="This public demo is read-only. Changes were not saved. Please do not enter real patient information.",
             )
 
+    @app.get("/")
+    @app.head("/")
+    def root():
+        return {"message": "MediOPD Care API is running"}
+
     @app.get("/api/health")
+    @app.head("/api/health")
     def health():
         return {"message": "Python API is ready"}
 
