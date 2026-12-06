@@ -5,7 +5,12 @@
   "description": "A beginner-friendly OPD receptionist dashboard",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "start:local": "APP_ENV=local node server.js",
+    "dev:local": "APP_ENV=local node --watch server.js",
+    "start:dev": "APP_ENV=dev node server.js",
+    "dev:dev": "APP_ENV=dev node --watch server.js",
+    "start:pod": "APP_ENV=pod node server.js"
   },
   "dependencies": {
     "express": "^5.1.0"

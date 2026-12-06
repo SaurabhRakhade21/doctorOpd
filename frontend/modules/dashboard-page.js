@@ -4,12 +4,20 @@ export const dashboardPageMethods = {
     const stats = data.stats;
     const followUpCount = Number(stats.follow_ups_due || 0);
     document.querySelector("#follow-up-count").textContent = followUpCount;
+    const dashboardTitle = this.role === "doctor"
+      ? "Doctor Dashboard"
+      : this.role === "admin" ? "Administration Dashboard" : "Receptionist Dashboard";
+    const dashboardDescription = this.role === "doctor"
+      ? "Review today's clinic activity and patient records. Doctor access is read-only."
+      : this.role === "admin"
+        ? "Manage patient registration, appointment scheduling and follow-ups."
+        : "Overview of today's OPD queue, doctor availability & follow-ups.";
 
     const actions = `
       <button class="button button-primary" data-action="register"><span>＋</span> Register Patient / Book OPD</button>
       <button class="button" data-action="history">View Patient History</button>`;
     this.main.innerHTML = `
-      ${this.pageHeading("Receptionist Dashboard", "Overview of today's OPD queue, doctor availability & follow-ups.", actions)}
+      ${this.pageHeading(dashboardTitle, dashboardDescription, actions)}
       <section class="stats-grid" aria-label="Today's clinic summary">
         ${this.statCard("Today's OPD Count", stats.opd_count, "▦", "Appointments booked today")}
         ${this.statCard("Queue Waiting", stats.waiting_count, "◷", "Patients waiting to be seen")}
@@ -23,7 +31,8 @@ export const dashboardPageMethods = {
           <label class="search-box"><input id="queue-search" type="search" placeholder="Search queue…" aria-label="Search queue" /></label>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Token #</th><th>Patient Name</th><th>Doctor</th><th>Time Slot</th><th>Status</th><th>Actions</th></tr></thead>
+          <caption class="visually-hidden">Today's outpatient appointment queue</caption>
+          <thead><tr><th scope="col">Token #</th><th scope="col">Patient Name</th><th scope="col">Doctor</th><th scope="col">Time Slot</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
           <tbody id="queue-rows">${this.queueRows(data.queue)}</tbody>
         </table></div>
       </section>`;
@@ -43,7 +52,7 @@ export const dashboardPageMethods = {
   },
 
   statCard(label, value, icon, footnote, isAlert = false) {
-    return `<article class="stat-card"><div class="stat-label"><span class="stat-icon">${icon}</span>${label}</div><div class="stat-value ${isAlert && Number(value) > 0 ? "alert" : ""}">${this.escapeHtml(value)}</div><div class="stat-footnote">${footnote}</div></article>`;
+    return `<article class="stat-card"><div class="stat-label"><span class="stat-icon" aria-hidden="true">${icon}</span>${label}</div><div class="stat-value ${isAlert && Number(value) > 0 ? "alert" : ""}">${this.escapeHtml(value)}</div><div class="stat-footnote">${footnote}</div></article>`;
   },
 
   renderAlert(followUp) {

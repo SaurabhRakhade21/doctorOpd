@@ -35,7 +35,7 @@ export const patientHistoryMethods = {
     const lastVisit = visits[0]?.visit_date ? this.formatDate(visits[0].visit_date) : "No visits yet";
     const actions = `<button class="button" data-action="search-patient">Search Another Patient</button><button class="button button-primary" data-action="schedule-follow-up">Schedule Follow-up</button>`;
     document.querySelector(".topbar-title").textContent = "Patient History & Medical Records";
-    document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.page === "history"));
+    this.setActiveNavigation("history");
     this.main.innerHTML = `
       ${this.pageHeading("Patient History & Electronic Health Records (EHR)", "Medical history, past diagnoses, prescriptions, lab reports and follow-ups.", actions)}
       <section class="panel patient-summary-bar">
@@ -43,24 +43,46 @@ export const patientHistoryMethods = {
         <div class="summary-visit-count"><span>Total Visits: ${visits.length}</span><strong>Last Visit: ${lastVisit}</strong></div>
       </section>
       <section class="panel ehr-panel">
-        <nav class="ehr-tabs" aria-label="Patient record sections">
-          <button class="ehr-tab active" data-ehr-tab="visits">Past OPD Visits (${visits.length})</button>
-          <button class="ehr-tab" data-ehr-tab="prescriptions">Prescriptions</button>
-          <button class="ehr-tab" data-ehr-tab="labs">Lab Reports</button>
-          <button class="ehr-tab" data-ehr-tab="follow-ups">Follow-up Schedule</button>
+        <nav class="ehr-tabs" role="tablist" aria-label="Patient record sections">
+          <button class="ehr-tab active" id="ehr-tab-visits" role="tab" aria-selected="true" aria-controls="ehr-tab-content" tabindex="0" data-ehr-tab="visits">Past OPD Visits (${visits.length})</button>
+          <button class="ehr-tab" id="ehr-tab-prescriptions" role="tab" aria-selected="false" aria-controls="ehr-tab-content" tabindex="-1" data-ehr-tab="prescriptions">Prescriptions</button>
+          <button class="ehr-tab" id="ehr-tab-labs" role="tab" aria-selected="false" aria-controls="ehr-tab-content" tabindex="-1" data-ehr-tab="labs">Lab Reports</button>
+          <button class="ehr-tab" id="ehr-tab-follow-ups" role="tab" aria-selected="false" aria-controls="ehr-tab-content" tabindex="-1" data-ehr-tab="follow-ups">Follow-up Schedule</button>
         </nav>
-        <div id="ehr-tab-content">${this.ehrTabContent("visits")}</div>
+        <div id="ehr-tab-content" role="tabpanel" aria-labelledby="ehr-tab-visits" tabindex="0">${this.ehrTabContent("visits")}</div>
       </section>`;
     this.main.querySelector('[data-action="search-patient"]').addEventListener("click", () => {
       this.selectedPatient = null;
       this.renderHistory("", true);
     });
     this.main.querySelector('[data-action="schedule-follow-up"]').addEventListener("click", () => this.renderFollowUpForm(patient));
-    this.main.querySelectorAll("[data-ehr-tab]").forEach((button) => {
+    const tabs = [...this.main.querySelectorAll('[role="tab"]')];
+    const selectTab = (button) => {
+      tabs.forEach((tab) => {
+        const selected = tab === button;
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      const panel = this.main.querySelector("#ehr-tab-content");
+      panel.setAttribute("aria-labelledby", button.id);
+      panel.innerHTML = this.ehrTabContent(button.dataset.ehrTab);
+      this.connectEhrActions();
+    };
+    tabs.forEach((button, index) => {
       button.addEventListener("click", () => {
-        this.main.querySelectorAll("[data-ehr-tab]").forEach((tab) => tab.classList.toggle("active", tab === button));
-        this.main.querySelector("#ehr-tab-content").innerHTML = this.ehrTabContent(button.dataset.ehrTab);
-        this.connectEhrActions();
+        selectTab(button);
+      });
+      button.addEventListener("keydown", (event) => {
+        let nextIndex;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = tabs.length - 1;
+        if (nextIndex === undefined) return;
+        event.preventDefault();
+        tabs[nextIndex].focus();
+        selectTab(tabs[nextIndex]);
       });
     });
     this.connectEhrActions();

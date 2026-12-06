@@ -1,6 +1,8 @@
 # MediOPD Care
 
-A small OPD receptionist dashboard based on the supplied image. The browser UI is plain HTML, CSS and JavaScript, served by Node.js. A small Python FastAPI API reads and writes PostgreSQL data.
+MediOPD Care is a browser-based OPD receptionist dashboard built with plain HTML, CSS and JavaScript. A Node.js/Express server provides login sessions and serves the frontend.
+
+The Python backend folder has been removed. `/api/*` requests are now forwarded to the URL configured in `PYTHON_API_URL`, so API-backed screens require a separately hosted API.
 
 ## What is included
 
@@ -15,65 +17,89 @@ A small OPD receptionist dashboard based on the supplied image. The browser UI i
 
 Follow-up SMS, email reminders and receipt emails are visual demo actions only. No messages or payments are sent or collected.
 
-## What you need
+## Requirements
 
 - Node.js 18 or newer
-- Python 3.10 or newer
-- Docker Desktop (to run PostgreSQL simply)
+- Docker Desktop (for container use)
+- An external API if you want the `/api/*` data screens to work
 
-## Start the app
+## Run locally
 
-Open a terminal in this project folder and start PostgreSQL:
-
-```bash
-docker compose up -d database
-```
-
-Prepare and start the Python API in a second terminal:
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python init_db.py
-python app.py
-```
-
-On Windows PowerShell, activate Python with `\.venv\Scripts\Activate.ps1` instead of `source .venv/bin/activate`.
-
-Start the Node.js website in a third terminal, from the project folder:
+From the project folder:
 
 ```bash
 npm install
 npm start
 ```
 
-Open **http://localhost:3000** in your browser.
+Open <http://localhost:3000>.
 
-The local demo login is username `psskb`, password `psskb`. Set `LOGIN_USERNAME` and `LOGIN_PASSWORD` in your environment to use different values. Sessions expire after 30 minutes without activity.
+The default receptionist login is `psskb` / `psskb`. Set these environment variables to change it:
+
+```bash
+LOGIN_USERNAME=reception-user LOGIN_PASSWORD=strong-password npm start
+```
+
+Optional API proxy setting:
+
+```bash
+PYTHON_API_URL=https://your-api.example.com npm start
+```
+
+The doctor and administrator sign-in pages are available at `/doctor/login` and `/admin/login`. Configure `DOCTOR_LOGIN_USERNAME` / `DOCTOR_LOGIN_PASSWORD` and `ADMIN_LOGIN_USERNAME` / `ADMIN_LOGIN_PASSWORD` to enable those accounts. Doctor access is read-only. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts.
+
+## Run with Docker
+
+Build and start the web app:
+
+```bash
+docker compose up --build -d
+```
+
+Open <http://localhost:3000>. Stop it with:
+
+```bash
+docker compose down
+```
+
+To forward API requests to an API outside the container:
+
+```bash
+PYTHON_API_URL=https://your-api.example.com docker compose up --build -d
+```
+
+Or create a `.env` file:
+
+```text
+PYTHON_API_URL=https://your-api.example.com
+LOGIN_USERNAME=psskb
+LOGIN_PASSWORD=your-password
+```
+
+To run the Docker image directly:
+
+```bash
+docker build -t medicore .
+docker run --rm -p 3000:3000 -e PYTHON_API_URL=https://your-api.example.com medicore
+```
+
+## API behavior
+
+The Node server forwards browser requests beginning with `/api/` to `PYTHON_API_URL`. If no API is configured, the app UI may load but API-backed pages show an unavailable-backend response.
+
+- Default API URL: `http://127.0.0.1:5000`
+- Health endpoint: `/api/health`
+- Write requests may be disabled with `DEMO_READ_ONLY=true`
 
 ## Deploy a public demo
 
-For the free, read-only demo setup, follow [DEPLOYMENT.md](DEPLOYMENT.md). It creates a separate database containing only the sample data and blocks changes from public users.
-
-To use the new screens with a database you already created, run `python init_db.py` once more from the `backend` folder. It adds the extra doctor, patient, appointment and follow-up columns while keeping saved records. It also adds sample history for Sarah Connor so you can see the EHR tabs filled in.
-
-Keep both the Python API and Node website terminals open while you use the app. PostgreSQL keeps its data in a Docker volume, so it stays there after the database container stops.
+The included `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website only. Configure `PYTHON_API_URL` in the hosting platform if an external API is used. Set `DEMO_READ_ONLY=true` for a read-only demo and keep the login credentials in environment secrets.
 
 ## If something goes wrong
 
-- **“Python backend is not running”**: make sure `python app.py` is still running in the FastAPI backend terminal.
-- **Database connection error**: check that `docker compose up -d database` completed and that `backend/.env` contains the example `DATABASE_URL`. If PostgreSQL reports `password authentication failed`, the database volume may have been initialized with a different password; changing `POSTGRES_PASSWORD` in `docker-compose.yml` does not update an existing volume. To update the existing demo database role without deleting its data, run this from the project folder:
-
-  ```bash
-  docker compose exec -u postgres database psql -d postgres -c "ALTER ROLE mediopd_user WITH PASSWORD 'mediopd_password';"
-  ```
-
-  Then run `python init_db.py` again from `backend/`. This resets the role password to the value configured in `docker-compose.yml` and the example `DATABASE_URL`.
-- **“Address already in use”**: another program is using that port. Stop that program or change the port in `server.js` / `backend/app.py`.
-- To recreate the database from scratch, run `docker compose down -v` and then follow the start steps again. This permanently deletes this demo database's saved data.
+- **API data is unavailable**: set `PYTHON_API_URL` to the public URL of the external API and verify that `/api/health` is reachable.
+- **Address already in use**: stop the process using port 3000 or set a different `PORT` environment variable.
+- **Docker cannot reach a local API**: use an API URL reachable from the Docker container, not `localhost`, for an API running on the Docker host.
 
 ## Project map
 
@@ -83,26 +109,39 @@ frontend/                 HTML, CSS and browser JavaScript
   styles.css              Colors, layout and mobile styles
   app.js                  Browser entry point
   dashboard.js            Shared state, navigation and module setup
-  modules/
-    dashboard-page.js     Dashboard and OPD queue
-    patient-registration.js
-    appointment-booking.js
-    patient-history.js    Patient records and EHR
-    follow-ups.js         Follow-up scheduling and reminders
-backend/
-  app.py                  FastAPI routes
-  database.py             PostgreSQL connection helper class
-  repository.py           SQL queries grouped in a class
-  schema.sql              Tables and beginner demo data
-  init_db.py              Runs schema.sql one time (or again safely)
-server.js                 Node website server and API forwarder
-docker-compose.yml        PostgreSQL database service
+  modules/                OPD dashboard and workflow modules
+server.js                 Node website server, sessions and API forwarder
+Dockerfile                Node-only container image
+start.sh                  Container startup script
+docker-compose.yml        Local container configuration
+render.yaml               Render web-service blueprint
+DEPLOYMENT.md             Public deployment notes
+UX_REVIEW.md              Accessibility and rollout review
 ```
 
 ## Beginner-friendly code notes
 
-- Start by reading `frontend/index.html`, then `frontend/app.js` and `frontend/dashboard.js`.
-- `Dashboard` owns shared page state; each file in `frontend/modules/` contains the behavior for a page or workflow.
-- `Database` and `ClinicRepository` are Python classes. The repository class groups database queries together.
-- The browser talks to Node at port `3000`. Node forwards `/api/...` requests to FastAPI at port `5000`.
-- PostgreSQL is on port `5432`.
+- Start with `frontend/index.html`, then `frontend/app.js` and `frontend/dashboard.js`.
+- `Dashboard` owns shared page state; each file in `frontend/modules/` contains a page or workflow.
+- The browser talks to Node on port 3000.
+- Node forwards `/api/*` requests to the external service configured by `PYTHON_API_URL`.
+
+## Runtime environments
+
+The server supports three environment profiles:
+
+- `local`: `http://localhost:3000`, API at `http://127.0.0.1:5000`, writes enabled
+- `dev`: public URL `https://mediopdserver.onrender.com`, read-only demo
+- `pod`: container/pod profile using the Render public URL, read-only demo
+
+Profile settings are in `config/environments.json`. Launch a profile with:
+
+```bash
+npm run start:local
+npm run start:dev
+npm run start:pod
+```
+
+Use watch mode with `npm run dev:local` or `npm run dev:dev`. Explicit `PYTHON_API_URL`, `DEMO_READ_ONLY`, `PORT`, and login variables override profile defaults.
+
+The Render blueprint runs as `dev`. Set `APP_ENV=pod` for a container/pod deployment that should identify itself as the pod profile.

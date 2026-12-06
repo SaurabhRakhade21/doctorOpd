@@ -1,4 +1,4 @@
-const IDLE_LIMIT_MS = 30 * 60 * 1000;
+let idleLimitMs = 30 * 60 * 1000;
 const KEEP_ALIVE_INTERVAL_MS = 60 * 1000;
 
 let lastActivityAt = Date.now();
@@ -27,6 +27,13 @@ window.fetch = async (...arguments_) => {
   return response;
 };
 
+browserFetch("/auth/session")
+  .then((response) => (response.ok ? response.json() : null))
+  .then((session) => {
+    if (session?.idleTimeoutMs) idleLimitMs = session.idleTimeoutMs;
+  })
+  .catch(() => {});
+
 async function signOut() {
   try {
     await browserFetch("/auth/logout", { method: "POST" });
@@ -39,7 +46,7 @@ document.querySelector("#logout-button")?.addEventListener("click", signOut);
 
 window.setInterval(async () => {
   const now = Date.now();
-  if (now - lastActivityAt >= IDLE_LIMIT_MS) {
+  if (now - lastActivityAt >= idleLimitMs) {
     await signOut();
     return;
   }

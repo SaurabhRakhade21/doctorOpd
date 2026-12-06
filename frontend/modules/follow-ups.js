@@ -5,7 +5,7 @@ export const followUpsMethods = {
     this.editingFollowUp = followUp;
     this.followUpReturnToList = returnToList;
     document.querySelector(".topbar-title").textContent = "Follow-up Management & Notification";
-    document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.page === "follow-ups"));
+    this.setActiveNavigation("follow-ups");
     const dueAt = followUp
       ? `${followUp.due_date}T${String(followUp.due_time).slice(0, 5)}`
       : this.defaultFollowUpDateTime();
@@ -48,6 +48,7 @@ export const followUpsMethods = {
       this.renderFollowUps();
     });
     this.main.querySelector('[data-action="cancel-follow-up"]').addEventListener("click", () => {
+      this.showToast("Action cancelled.", 3000);
       if (this.followUpReturnToList) {
         this.selectedPatient = null;
         this.renderFollowUps();
