@@ -130,6 +130,59 @@ function safeTextEquals(leftValue, rightValue) {
   return crypto.timingSafeEqual(left, right);
 }
 
+// Health probes do not carry the application login cookie.
+app.get("/health", async (request, response) => {
+  try {
+    const apiResponse = await fetch(`${PYTHON_API_URL}/api/health`);
+    const payload = await apiResponse.json();
+    return response.status(apiResponse.status).json(payload);
+  } catch (error) {
+    return response.status(503).json({ error: "The Python API is not ready." });
+  }
+});
+
+app.get("/api/health", async (request, response) => {
+  try {
+    const apiResponse = await fetch(`${PYTHON_API_URL}/api/health`);
+    const payload = await apiResponse.json();
+    return response.status(apiResponse.status).json(payload);
+  } catch (error) {
+    return response.status(503).json({ error: "The Python API is not ready." });
+  }
+});
+
+app.head("/api/health", async (request, response) => {
+  try {
+    const apiResponse = await fetch(`${PYTHON_API_URL}/api/health`, { method: "HEAD" });
+    return response.sendStatus(apiResponse.status);
+  } catch (error) {
+    return response.sendStatus(503);
+  }
+});
+
+// Some hosting platforms probe HEAD / as a basic container health check.
+app.head("/", (request, response) => {
+  response.sendStatus(200);
+});
+
+// Everything else requires a valid session, including the UI files and API.
+app.use((request, response, next) => {
+  const token = readSessionCookie(request);
+  const session = sessions.findAndTouch(token);
+  if (!session) {
+    if (token) clearSessionCookie(response, request);
+    if (request.path === "/api" || request.path.startsWith("/api/")) {
+      return response.status(401).json({ error: "Your session ended. Please sign in again." });
+    }
+    return response.redirect(302, "/login");
+  }
+
+  request.userSession = session;
+  // Refresh the browser cookie each time the session is used, so it also expires after 30 idle minutes.
+  writeSessionCookie(response, request, token);
+  next();
+});
+
 // These endpoints are public so a user can load the login page and sign in or out.
 app.get("/login", (request, response) => {
   response.sendFile(path.join(FRONTEND_FOLDER, "login.html"));
@@ -172,28 +225,6 @@ app.post("/auth/logout", (request, response) => {
   response.json({ ok: true });
 });
 
-// Everything else requires a valid session, including the UI files and API.
-app.use((request, response, next) => {
-  const token = readSessionCookie(request);
-  const session = sessions.findAndTouch(token);
-  if (!session) {
-    if (token) clearSessionCookie(response, request);
-    if (request.path === "/api" || request.path.startsWith("/api/")) {
-      return response.status(401).json({ error: "Your session ended. Please sign in again." });
-    }
-    return response.redirect(302, "/login");
-  }
-
-  request.userSession = session;
-  // Refresh the browser cookie each time the session is used, so it also expires after 30 idle minutes.
-  writeSessionCookie(response, request, token);
-  next();
-});
-
-app.post("/auth/keep-alive", (request, response) => {
-  response.json({ ok: true });
-});
-
 app.use(express.json());
 app.use(express.static(FRONTEND_FOLDER));
 
@@ -230,6 +261,3 @@ app.use("/api", async (request, response) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`MediOPD Care is running at http://localhost:${PORT}`);
-});
