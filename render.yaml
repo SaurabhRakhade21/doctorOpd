@@ -5,13 +5,15 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /api/health
+    healthCheckPath: /login
     envVars:
+      - key: APP_ENV
+        value: dev
       - key: DEMO_READ_ONLY
         value: "true"
       - key: LOGIN_USERNAME
         value: psskb
       - key: LOGIN_PASSWORD
         sync: false
-      - key: DATABASE_URL
+      - key: PYTHON_API_URL
         sync: false

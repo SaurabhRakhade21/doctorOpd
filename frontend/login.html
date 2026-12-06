@@ -7,7 +7,7 @@
     <title>Sign in | MediOPD Care</title>
     <link rel="stylesheet" href="/login.css" />
   </head>
-  <body class="login-page">
+  <body class="login-page" data-role="receptionist">
     <main class="login-card">
       <a class="login-brand" href="/login" aria-label="MediOPD Care sign in">
         <span class="login-brand-mark">M</span>
@@ -15,22 +15,37 @@
       </a>
 
       <div class="login-heading">
-        <h1>Welcome back</h1>
-        <p>Sign in to open the receptionist dashboard.</p>
+        <p class="login-eyebrow">STAFF ACCESS</p>
+        <h1 id="login-title">Reception desk sign in</h1>
+        <p id="login-description">Use your staff account to continue to MediOPD Care.</p>
       </div>
 
-      <form id="login-form">
-        <label for="username">Username</label>
-        <input id="username" name="username" type="text" autocomplete="username" required autofocus />
+      <form id="login-form" novalidate>
+        <div class="login-field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="login-message" />
+        </div>
 
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <div class="login-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-message" />
+        </div>
+
+        <label class="remember-row" id="remember-row" for="remember-me" hidden>
+          <input id="remember-me" name="remember_me" type="checkbox" />
+          <span>Remember Me</span>
+        </label>
 
         <p id="login-message" class="login-message" role="alert" aria-live="polite"></p>
         <button id="login-button" type="submit">Sign in</button>
       </form>
 
-      <p class="login-footer">Your session ends after 30 minutes without activity.</p>
+      <nav class="login-role-nav" aria-label="Other staff sign-in pages">
+        <a href="/login" data-login-role="receptionist">Reception</a>
+        <a href="/doctor/login" data-login-role="doctor">Doctor</a>
+        <a href="/admin/login" data-login-role="admin">Admin</a>
+      </nav>
+      <p class="login-footer" id="login-footer">Your session ends after 30 minutes without activity.</p>
     </main>
     <script src="/login.js" defer></script>
   </body>

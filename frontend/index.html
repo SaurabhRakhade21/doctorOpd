@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to dashboard content</a>
     <div class="app-shell">
       <aside class="sidebar">
         <a class="brand" href="#dashboard" aria-label="MediOPD Care home">
@@ -16,26 +17,26 @@
         </a>
 
         <nav class="side-nav" aria-label="Main navigation">
-          <button class="nav-link active" data-page="dashboard">
-            <span class="nav-icon">▦</span>Dashboard
+          <button class="nav-link active" data-page="dashboard" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">▦</span>Dashboard
           </button>
           <button class="nav-link" data-page="registration">
-            <span class="nav-icon">＋</span>Patient Registration
+            <span class="nav-icon" aria-hidden="true">＋</span>Patient Registration
           </button>
           <button class="nav-link" data-page="doctors">
-            <span class="nav-icon">✚</span>Doctor Availability
+            <span class="nav-icon" aria-hidden="true">✚</span>Doctor Availability
           </button>
           <button class="nav-link" data-page="history">
-            <span class="nav-icon">▤</span>Patient History &amp; EHR
+            <span class="nav-icon" aria-hidden="true">▤</span>Patient History &amp; EHR
           </button>
           <button class="nav-link" data-page="follow-ups">
-            <span class="nav-icon">◷</span>Follow-up Manager
+            <span class="nav-icon" aria-hidden="true">◷</span>Follow-up Manager
           </button>
         </nav>
 
         <div class="sidebar-footer">
           <span class="desk-dot"></span>
-          <span>Reception Desk #3</span>
+          <span class="workspace-label">Reception Desk #3</span>
         </div>
       </aside>
 
@@ -49,7 +50,7 @@
             </button>
             <div class="user-chip">
               <span class="avatar">SM</span>
-              <span>Receptionist: <strong>Sarah M.</strong></span>
+              <span>Signed in: <strong class="user-role-label">Receptionist</strong></span>
               <span class="chevron">⌄</span>
             </div>
             <button class="topbar-chip" id="logout-button" type="button">Sign out</button>

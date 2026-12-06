@@ -21,7 +21,7 @@ export const appointmentBookingMethods = {
       `/api/availability?department=${encodeURIComponent(department)}&visit_date=${encodeURIComponent(visitDate)}`,
     );
     document.querySelector(".topbar-title").textContent = "Doctor Availability & Slot Booking";
-    document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.page === "doctors"));
+    this.setActiveNavigation("doctors");
     const departments = [...new Set(this.doctors.map((doctor) => doctor.specialty))].sort();
     const action = `<button class="button button-primary" id="confirm-slot-button" disabled>Select Slot &amp; Confirm Booking</button>`;
     this.main.innerHTML = `
@@ -134,7 +134,7 @@ export const appointmentBookingMethods = {
       return;
     }
     const appointment = this.lastAppointment;
-    document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.page === "history"));
+    this.setActiveNavigation("history");
     this.main.innerHTML = `
       ${this.pageHeading("Appointment Confirmation & OPD Ticket", "Appointment successfully booked and receipt generated.", `<button class="button button-primary" data-action="dashboard">Return to Dashboard →</button>`)}
       <section class="panel receipt-card" id="opd-ticket">

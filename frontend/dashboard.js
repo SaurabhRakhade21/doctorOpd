@@ -16,6 +16,8 @@ class Dashboard {
     this.patientHistoryData = null;
     this.editingFollowUp = null;
     this.readOnlyDemo = false;
+    this.isReadOnly = false;
+    this.role = "receptionist";
     this.toastTimer = null;
     this.connectNavigation();
   }
@@ -24,10 +26,18 @@ class Dashboard {
     try {
       const config = await this.getJson("/app-config");
       this.readOnlyDemo = config.readOnlyDemo === true;
+      this.role = config.role || "receptionist";
+      this.isReadOnly = this.readOnlyDemo || this.role === "doctor";
     } catch (error) {
       // If the server cannot tell us the mode, keep the screen read-only for safety.
       this.readOnlyDemo = true;
+      this.isReadOnly = true;
     }
+    const roleLabels = { receptionist: "Receptionist", doctor: "Doctor", admin: "Administrator" };
+    const workspaceLabels = { receptionist: "Reception Desk #3", doctor: "Doctor workspace", admin: "Administrator workspace" };
+    document.querySelector(".user-role-label").textContent = roleLabels[this.role] || "Staff";
+    document.querySelector(".workspace-label").textContent = workspaceLabels[this.role] || "Staff workspace";
+    document.querySelector(".avatar").textContent = ({ receptionist: "R", doctor: "D", admin: "A" })[this.role] || "S";
     await this.showPage("dashboard");
   }
 
@@ -54,7 +64,7 @@ class Dashboard {
     this.activePage = page;
     if (page === "registration") this.selectedPatient = null;
     const pageTitles = {
-      dashboard: "Receptionist Dashboard",
+      dashboard: this.role === "doctor" ? "Doctor Dashboard" : this.role === "admin" ? "Administration Dashboard" : "Receptionist Dashboard",
       registration: "Patient Identification & Registration",
       doctors: "Doctor Availability & Slot Booking",
       history: "Patient History & Medical Records",
@@ -62,9 +72,7 @@ class Dashboard {
       confirmation: "Appointment Confirmation",
     };
     document.querySelector(".topbar-title").textContent = pageTitles[page] || "MediOPD Care";
-    document.querySelectorAll(".nav-link").forEach((button) => {
-      button.classList.toggle("active", button.dataset.page === page);
-    });
+    this.setActiveNavigation(page);
     this.main.innerHTML = '<div class="loading-state">Loading…</div>';
 
     try {
@@ -82,7 +90,7 @@ class Dashboard {
   }
 
   applyReadOnlyDemo() {
-    if (!this.readOnlyDemo) return;
+    if (!this.isReadOnly) return;
 
     // Keep sample records browseable, but remove controls that suggest saving changes.
     this.main.querySelectorAll(
@@ -92,6 +100,15 @@ class Dashboard {
       "[data-edit-follow-up], [data-modify-follow-up]",
     ).forEach((element) => {
       element.hidden = true;
+    });
+  }
+
+  setActiveNavigation(page) {
+    document.querySelectorAll(".nav-link").forEach((button) => {
+      const active = button.dataset.page === page;
+      button.classList.toggle("active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
     });
   }
 
@@ -147,12 +164,17 @@ class Dashboard {
     })[character]);
   }
 
-  showToast(message) {
+  showToast(message, duration = 3500) {
     const toast = document.querySelector("#toast");
     toast.textContent = message;
     toast.classList.add("show");
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+    this.toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(() => {
+        if (!toast.classList.contains("show")) toast.textContent = "";
+      }, 200);
+    }, duration);
   }
 }
 

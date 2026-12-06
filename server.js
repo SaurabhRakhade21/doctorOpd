@@ -1,30 +1,56 @@
 const crypto = require("crypto");
 const express = require("express");
+const fs = require("fs");
 const path = require("path");
 
+const ENVIRONMENT = process.env.APP_ENV || process.env.MEDICORE_ENV || "local";
+const ENVIRONMENT_CONFIG_PATH = path.join(__dirname, "config", "environments.json");
+const ENVIRONMENT_CONFIGS = JSON.parse(fs.readFileSync(ENVIRONMENT_CONFIG_PATH, "utf8"));
+const ENVIRONMENT_CONFIG = ENVIRONMENT_CONFIGS[ENVIRONMENT] || ENVIRONMENT_CONFIGS.local;
+
 const app = express();
-const PORT = process.env.PORT || 3000;
-const PYTHON_API_URL = process.env.PYTHON_API_URL || "http://127.0.0.1:5000";
-const LOGIN_USERNAME = process.env.LOGIN_USERNAME || "psskb";
-const LOGIN_PASSWORD = process.env.LOGIN_PASSWORD || "psskb";
+const PORT = process.env.PORT || ENVIRONMENT_CONFIG.port || 3000;
+const PYTHON_API_URL = process.env.PYTHON_API_URL
+  || ENVIRONMENT_CONFIG.pythonApiUrl
+  || "http://127.0.0.1:5000";
+const DEMO_READ_ONLY = process.env.DEMO_READ_ONLY !== undefined
+  ? process.env.DEMO_READ_ONLY === "true"
+  : ENVIRONMENT_CONFIG.demoReadOnly === true;
 const SESSION_COOKIE = "mediopd_session";
 const SESSION_LENGTH_MS = 30 * 60 * 1000;
+const REMEMBER_SESSION_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
 const FRONTEND_FOLDER = path.join(__dirname, "frontend");
+const LOGIN_ACCOUNTS = {
+  receptionist: {
+    username: process.env.LOGIN_USERNAME || "psskb",
+    password: process.env.LOGIN_PASSWORD || "psskb",
+  },
+  doctor: {
+    username: process.env.DOCTOR_LOGIN_USERNAME || "",
+    password: process.env.DOCTOR_LOGIN_PASSWORD || "",
+  },
+  admin: {
+    username: process.env.ADMIN_LOGIN_USERNAME || "",
+    password: process.env.ADMIN_LOGIN_PASSWORD || "",
+  },
+};
+const PUBLIC_PATHS = new Set([
+  "/login", "/doctor/login", "/admin/login", "/login.css", "/login.js", "/auth/login",
+]);
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 /** Keeps temporary login sessions in server memory. */
 class SessionStore {
-  constructor(idleTimeMs = SESSION_LENGTH_MS) {
-    this.idleTimeMs = idleTimeMs;
+  constructor() {
     this.sessions = new Map();
   }
 
-  create() {
+  create(role, rememberMe = false) {
     this.removeExpired();
     const token = crypto.randomBytes(32).toString("hex");
-    this.sessions.set(token, { lastActivity: Date.now() });
+    this.sessions.set(token, { lastActivity: Date.now(), role, rememberMe });
     return token;
   }
 
@@ -34,7 +60,8 @@ class SessionStore {
     const session = this.sessions.get(token);
     if (!session) return null;
 
-    if (Date.now() - session.lastActivity >= this.idleTimeMs) {
+    const idleLimit = session.rememberMe ? REMEMBER_SESSION_LENGTH_MS : SESSION_LENGTH_MS;
+    if (Date.now() - session.lastActivity >= idleLimit) {
       this.sessions.delete(token);
       return null;
     }
@@ -50,7 +77,8 @@ class SessionStore {
   removeExpired() {
     const now = Date.now();
     for (const [token, session] of this.sessions) {
-      if (now - session.lastActivity >= this.idleTimeMs) {
+      const idleLimit = session.rememberMe ? REMEMBER_SESSION_LENGTH_MS : SESSION_LENGTH_MS;
+      if (now - session.lastActivity >= idleLimit) {
         this.sessions.delete(token);
       }
     }
@@ -100,13 +128,13 @@ function readSessionCookie(request) {
   return cookie ? cookie.slice(SESSION_COOKIE.length + 1) : "";
 }
 
-function writeSessionCookie(response, request, token) {
+function writeSessionCookie(response, request, token, session) {
   const cookieParts = [
     `${SESSION_COOKIE}=${token}`,
     "HttpOnly",
     "Path=/",
     "SameSite=Strict",
-    `Max-Age=${Math.floor(SESSION_LENGTH_MS / 1000)}`,
+    `Max-Age=${Math.floor((session?.rememberMe ? REMEMBER_SESSION_LENGTH_MS : SESSION_LENGTH_MS) / 1000)}`,
   ];
   if (request.secure || process.env.NODE_ENV === "production") cookieParts.push("Secure");
   response.setHeader("Set-Cookie", cookieParts.join("; "));
@@ -167,6 +195,8 @@ app.head("/", (request, response) => {
 
 // Everything else requires a valid session, including the UI files and API.
 app.use((request, response, next) => {
+  if (PUBLIC_PATHS.has(request.path)) return next();
+
   const token = readSessionCookie(request);
   const session = sessions.findAndTouch(token);
   if (!session) {
@@ -178,23 +208,35 @@ app.use((request, response, next) => {
   }
 
   request.userSession = session;
-  // Refresh the browser cookie each time the session is used, so it also expires after 30 idle minutes.
-  writeSessionCookie(response, request, token);
+  // Refresh the browser cookie alongside the matching server-side idle timeout.
+  writeSessionCookie(response, request, token, session);
   next();
 });
 
 // These endpoints are public so a user can load the login page and sign in or out.
-app.get("/login", (request, response) => {
+function sendLoginPage(response) {
   response.sendFile(path.join(FRONTEND_FOLDER, "login.html"));
-});
+}
+
+app.get(["/login", "/doctor/login", "/admin/login"], (request, response) => sendLoginPage(response));
 
 app.get("/login.css", (request, response) => {
-  response.sendFile(path.join(FRONTEND_FOLDER, "login.css"));
+  response.sendFile(path.join(FRONTEND_FOLDER, "login.css"), { maxAge: "1h", etag: true });
 });
 
 app.get("/login.js", (request, response) => {
-  response.sendFile(path.join(FRONTEND_FOLDER, "login.js"));
+  response.sendFile(path.join(FRONTEND_FOLDER, "login.js"), { maxAge: "1h", etag: true });
 });
+
+app.get("/auth/session", (request, response) => {
+  response.json({
+    role: request.userSession.role,
+    rememberMe: request.userSession.rememberMe,
+    idleTimeoutMs: request.userSession.rememberMe ? REMEMBER_SESSION_LENGTH_MS : SESSION_LENGTH_MS,
+  });
+});
+
+app.post("/auth/keep-alive", (request, response) => response.json({ ok: true }));
 
 app.post("/auth/login", express.json({ limit: "10kb" }), (request, response) => {
   const ip = request.ip || "unknown";
@@ -206,16 +248,26 @@ app.post("/auth/login", express.json({ limit: "10kb" }), (request, response) => 
     });
   }
 
-  const usernameMatches = safeTextEquals(request.body?.username, LOGIN_USERNAME);
-  const passwordMatches = safeTextEquals(request.body?.password, LOGIN_PASSWORD);
+  const role = request.body?.role;
+  if (!Object.hasOwn(LOGIN_ACCOUNTS, role)) {
+    return response.status(400).json({ error: "Choose a valid sign-in page." });
+  }
+  const account = LOGIN_ACCOUNTS[role];
+  if (!account.username || !account.password) {
+    return response.status(503).json({ error: "This sign-in is not configured. Contact your administrator." });
+  }
+
+  const usernameMatches = safeTextEquals(request.body?.username, account.username);
+  const passwordMatches = safeTextEquals(request.body?.password, account.password);
   if (!usernameMatches || !passwordMatches) {
     loginLimiter.recordFailure(ip);
     return response.status(401).json({ error: "Username or password is incorrect." });
   }
 
   loginLimiter.clear(ip);
-  const token = sessions.create();
-  writeSessionCookie(response, request, token);
+  const rememberMe = role === "admin" && request.body?.remember_me === true;
+  const token = sessions.create(role, rememberMe);
+  writeSessionCookie(response, request, token, sessions.sessions.get(token));
   return response.json({ ok: true });
 });
 
@@ -226,15 +278,29 @@ app.post("/auth/logout", (request, response) => {
 });
 
 app.use(express.json());
-app.use(express.static(FRONTEND_FOLDER));
+app.use(express.static(FRONTEND_FOLDER, {
+  maxAge: "1h",
+  etag: true,
+  setHeaders(response, filePath) {
+    if (/\.html$/i.test(filePath)) response.setHeader("Cache-Control", "no-cache");
+  },
+}));
 
 app.get("/app-config", (request, response) => {
-  response.json({ readOnlyDemo: process.env.DEMO_READ_ONLY === "true" });
+  response.json({
+    environment: ENVIRONMENT,
+    publicUrl: ENVIRONMENT_CONFIG.publicUrl || null,
+    readOnlyDemo: DEMO_READ_ONLY,
+    role: request.userSession.role,
+  });
 });
 
 // Send browser API requests to the private Python backend.
 app.use("/api", async (request, response) => {
-  if (process.env.DEMO_READ_ONLY === "true" && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+  if (request.userSession.role === "doctor" && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    return response.status(403).json({ error: "Doctor access is read-only in this workspace." });
+  }
+  if (DEMO_READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
     return response.status(403).json({
       error: "This demo is read-only. Changes were not saved.",
     });
@@ -261,3 +327,6 @@ app.use("/api", async (request, response) => {
   }
 });
 
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`MediOPD Care server listening on port ${PORT}`);
+});

@@ -1,16 +1,16 @@
 services:
-  database:
-    image: postgres:16
-    container_name: mediopd-database
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mediopd-app
     restart: unless-stopped
     environment:
-      POSTGRES_DB: mediopd
-      POSTGRES_USER: mediopd_user
-      POSTGRES_PASSWORD: mediopd_password
+      NODE_ENV: development
+      APP_ENV: local
+      DEMO_READ_ONLY: "false"
+      PYTHON_API_URL: ${PYTHON_API_URL:-http://host.docker.internal:5000}
+      LOGIN_USERNAME: ${LOGIN_USERNAME:-psskb}
+      LOGIN_PASSWORD: ${LOGIN_PASSWORD:-psskb}
     ports:
-      - "5432:5432"
-    volumes:
-      - mediopd_data:/var/lib/postgresql/data
-
-volumes:
-  mediopd_data:
+      - "3000:3000"
