@@ -5,11 +5,13 @@
     "demoReadOnly": false
   },
   "dev": {
-    "publicUrl": "https://mediopdserver.onrender.com",
+    "publicUrl": "https://medicore-public-demo.onrender.com",
+    "pythonApiUrl": "https://medicore-public-demo.onrender.com",
     "demoReadOnly": true
   },
   "pod": {
-    "publicUrl": "https://mediopdserver.onrender.com",
+    "publicUrl": "https://medicore-public-demo.onrender.com",
+    "pythonApiUrl": "https://medicore-public-demo.onrender.com",
     "demoReadOnly": true
   }
 }
