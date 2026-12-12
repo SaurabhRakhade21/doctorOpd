@@ -131,7 +131,7 @@ UX_REVIEW.md              Accessibility and rollout review
 The server supports three environment profiles:
 
 - `local`: `http://localhost:3000`, API at `http://127.0.0.1:5000`, writes enabled
-- `dev`: public URL `https://mediopdserver.onrender.com`, read-only demo
+- `dev`: public URL `https://medicore-public-demo.onrender.com`, read-only demo
 - `pod`: container/pod profile using the Render public URL, read-only demo
 
 Profile settings are in `config/environments.json`. Launch a profile with:
