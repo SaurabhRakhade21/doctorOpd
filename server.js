@@ -12,7 +12,7 @@ const app = express();
 const PORT = process.env.PORT || ENVIRONMENT_CONFIG.port || 3000;
 const PYTHON_API_URL = process.env.PYTHON_API_URL
   || ENVIRONMENT_CONFIG.pythonApiUrl
-  || "http://127.0.0.1:5000";
+  || "https://medicore-public-demo.onrender.com";
 const DEMO_READ_ONLY = process.env.DEMO_READ_ONLY !== undefined
   ? process.env.DEMO_READ_ONLY === "true"
   : ENVIRONMENT_CONFIG.demoReadOnly === true;

@@ -28,7 +28,7 @@ The default demo mode is read-only. Node rejects write requests when `DEMO_READ_
 ## Environment variables
 
 - `PORT`: Render sets this automatically.
-- `PYTHON_API_URL`: external API base URL; defaults to `http://127.0.0.1:5000`.
+- `PYTHON_API_URL`: external API base URL; defaults to `https://medicore-public-demo.onrender.com`.
 - `DEMO_READ_ONLY`: set to `true` for a read-only demo.
 - `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials.
 - `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: optional doctor credentials.

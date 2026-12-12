@@ -43,7 +43,7 @@ LOGIN_USERNAME=reception-user LOGIN_PASSWORD=strong-password npm start
 Optional API proxy setting:
 
 ```bash
-PYTHON_API_URL=https://your-api.example.com npm start
+PYTHON_API_URL=https://medicore-public-demo.onrender.com npm start
 ```
 
 The doctor and administrator sign-in pages are available at `/doctor/login` and `/admin/login`. Configure `DOCTOR_LOGIN_USERNAME` / `DOCTOR_LOGIN_PASSWORD` and `ADMIN_LOGIN_USERNAME` / `ADMIN_LOGIN_PASSWORD` to enable those accounts. Doctor access is read-only. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts.
@@ -65,13 +65,13 @@ docker compose down
 To forward API requests to an API outside the container:
 
 ```bash
-PYTHON_API_URL=https://your-api.example.com docker compose up --build -d
+PYTHON_API_URL=https://medicore-public-demo.onrender.com docker compose up --build -d
 ```
 
 Or create a `.env` file:
 
 ```text
-PYTHON_API_URL=https://your-api.example.com
+PYTHON_API_URL=https://medicore-public-demo.onrender.com
 LOGIN_USERNAME=psskb
 LOGIN_PASSWORD=your-password
 ```
@@ -80,14 +80,14 @@ To run the Docker image directly:
 
 ```bash
 docker build -t medicore .
-docker run --rm -p 3000:3000 -e PYTHON_API_URL=https://your-api.example.com medicore
+docker run --rm -p 3000:3000 -e PYTHON_API_URL=https://medicore-public-demo.onrender.com medicore
 ```
 
 ## API behavior
 
 The Node server forwards browser requests beginning with `/api/` to `PYTHON_API_URL`. If no API is configured, the app UI may load but API-backed pages show an unavailable-backend response.
 
-- Default API URL: `http://127.0.0.1:5000`
+- Default API URL: `https://medicore-public-demo.onrender.com`
 - Health endpoint: `/api/health`
 - Write requests may be disabled with `DEMO_READ_ONLY=true`
 
@@ -126,22 +126,23 @@ UX_REVIEW.md              Accessibility and rollout review
 - The browser talks to Node on port 3000.
 - Node forwards `/api/*` requests to the external service configured by `PYTHON_API_URL`.
 
-## Runtime environments
+## Runtime configuration
 
-The server supports three environment profiles:
-
-- `local`: `http://localhost:3000`, API at `http://127.0.0.1:5000`, writes enabled
-- `dev`: public URL `https://medicore-public-demo.onrender.com`, read-only demo
-- `pod`: container/pod profile using the Render public URL, read-only demo
-
-Profile settings are in `config/environments.json`. Launch a profile with:
+The server runs locally at `http://localhost:3000` and forwards `/api/*` requests to the Python backend configured by `PYTHON_API_URL`.
 
 ```bash
-npm run start:local
-npm run start:dev
-npm run start:pod
+npm start
 ```
 
-Use watch mode with `npm run dev:local` or `npm run dev:dev`. Explicit `PYTHON_API_URL`, `DEMO_READ_ONLY`, `PORT`, and login variables override profile defaults.
+For watch mode:
 
-The Render blueprint runs as `dev`. Set `APP_ENV=pod` for a container/pod deployment that should identify itself as the pod profile.
+```bash
+npm run dev
+```
+
+Useful environment variables:
+
+- `PYTHON_API_URL`: Python backend URL; defaults to `https://medicore-public-demo.onrender.com`
+- `DEMO_READ_ONLY`: set to `true` to block write operations
+- `PORT`: Node server port; defaults to `3000`
+- `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist login credentials
