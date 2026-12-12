@@ -1,6 +1,6 @@
 {
   "local": {
-    "publicUrl": "http://localhost:3000",
+    "publicUrl": "https://medicore-public-demo.onrender.com",
     "pythonApiUrl": "https://medicore-public-demo.onrender.com",
     "demoReadOnly": false
   }
