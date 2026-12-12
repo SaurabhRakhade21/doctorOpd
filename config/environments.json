@@ -1,17 +1,7 @@
 {
   "local": {
     "publicUrl": "http://localhost:3000",
-    "pythonApiUrl": "http://127.0.0.1:5000",
+    "pythonApiUrl": "https://medicore-public-demo.onrender.com",
     "demoReadOnly": false
-  },
-  "dev": {
-    "publicUrl": "https://medicore-public-demo.onrender.com",
-    "pythonApiUrl": "https://medicore-public-demo.onrender.com",
-    "demoReadOnly": true
-  },
-  "pod": {
-    "publicUrl": "https://medicore-public-demo.onrender.com",
-    "pythonApiUrl": "https://medicore-public-demo.onrender.com",
-    "demoReadOnly": true
   }
 }

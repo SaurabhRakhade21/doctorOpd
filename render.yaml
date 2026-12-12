@@ -7,8 +7,6 @@ services:
     dockerContext: .
     healthCheckPath: /login
     envVars:
-      - key: APP_ENV
-        value: dev
       - key: DEMO_READ_ONLY
         value: "true"
       - key: LOGIN_USERNAME
