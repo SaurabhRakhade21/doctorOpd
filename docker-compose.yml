@@ -12,5 +12,9 @@ services:
       PYTHON_API_URL: ${PYTHON_API_URL:-https://mediopdserver.onrender.com}
       LOGIN_USERNAME: ${LOGIN_USERNAME:-psskb}
       LOGIN_PASSWORD: ${LOGIN_PASSWORD:-psskb}
+      DOCTOR_LOGIN_USERNAME: ${DOCTOR_LOGIN_USERNAME:-psskb}
+      DOCTOR_LOGIN_PASSWORD: ${DOCTOR_LOGIN_PASSWORD:-psskb}
+      ADMIN_LOGIN_USERNAME: ${ADMIN_LOGIN_USERNAME:-psskb}
+      ADMIN_LOGIN_PASSWORD: ${ADMIN_LOGIN_PASSWORD:-psskb}
     ports:
       - "3000:3000"
