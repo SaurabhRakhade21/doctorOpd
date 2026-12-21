@@ -34,7 +34,13 @@ npm start
 
 Open <http://localhost:3000>.
 
-The default receptionist login is `psskb` / `psskb`. Set these environment variables to change it:
+All three login pages use the default credentials `psskb` / `psskb`:
+
+- Reception: `/login`
+- Doctor: `/doctor/login`
+- Administrator: `/admin/login`
+
+Set the corresponding role-specific environment variables to change a role's credentials. For example:
 
 ```bash
 LOGIN_USERNAME=reception-user LOGIN_PASSWORD=strong-password npm start
@@ -46,7 +52,7 @@ Optional API proxy setting:
 PYTHON_API_URL=https://mediopdserver.onrender.com npm start
 ```
 
-The doctor and administrator sign-in pages are available at `/doctor/login` and `/admin/login`. Configure `DOCTOR_LOGIN_USERNAME` / `DOCTOR_LOGIN_PASSWORD` and `ADMIN_LOGIN_USERNAME` / `ADMIN_LOGIN_PASSWORD` to enable those accounts. Doctor access is read-only. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts.
+Doctor access is read-only. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts. `psskb` / `psskb` is a public, shared demo credential: override it before deploying anywhere public, and never use it with real patient information.
 
 ## Run with Docker
 
@@ -73,7 +79,11 @@ Or create a `.env` file:
 ```text
 PYTHON_API_URL=https://mediopdserver.onrender.com
 LOGIN_USERNAME=psskb
-LOGIN_PASSWORD=your-password
+LOGIN_PASSWORD=psskb
+DOCTOR_LOGIN_USERNAME=psskb
+DOCTOR_LOGIN_PASSWORD=psskb
+ADMIN_LOGIN_USERNAME=psskb
+ADMIN_LOGIN_PASSWORD=psskb
 ```
 
 To run the Docker image directly:
@@ -93,7 +103,7 @@ The Node server forwards browser requests beginning with `/api/` to `PYTHON_API_
 
 ## Deploy a public demo
 
-The included `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website only. Configure `PYTHON_API_URL` in the hosting platform if an external API is used. Set `DEMO_READ_ONLY=true` for a read-only demo and keep the login credentials in environment secrets.
+The included `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website only. Configure `PYTHON_API_URL` in the hosting platform if an external API is used. Set `DEMO_READ_ONLY=true` for a read-only demo. All roles default to `psskb` / `psskb`; replace those public demo credentials with unique secrets before exposing a deployment, and never use the demo defaults with real patient information.
 
 ## If something goes wrong
 
@@ -145,4 +155,6 @@ Useful environment variables:
 - `PYTHON_API_URL`: Python backend URL; defaults to `https://mediopdserver.onrender.com`
 - `DEMO_READ_ONLY`: set to `true` to block write operations
 - `PORT`: Node server port; defaults to `3000`
-- `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist login credentials
+- `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials; default to `psskb`
+- `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: doctor credentials; default to `psskb`
+- `ADMIN_LOGIN_USERNAME` and `ADMIN_LOGIN_PASSWORD`: administrator credentials; default to `psskb`

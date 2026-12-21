@@ -19,9 +19,9 @@ This deployment guide is for the Node.js frontend and login gateway remaining af
 1. Sign in to Render and choose **New → Blueprint**.
 2. Connect the GitHub repository.
 3. Render finds `render.yaml` and builds with `Dockerfile`.
-4. When prompted, enter the login password as an environment secret.
+4. The Blueprint defaults all three roles to `psskb` / `psskb`. Before making the service public, replace each role's username and password with unique environment secrets.
 5. If you have an external API, set `PYTHON_API_URL` to its public base URL.
-6. Open the deployed `onrender.com` URL and sign in with `psskb` and the configured password.
+6. Open the deployed `onrender.com` URL and use the credentials configured for the selected role. With the unchanged demo defaults, all three roles use `psskb` / `psskb`.
 
 The default demo mode is read-only. Node rejects write requests when `DEMO_READ_ONLY=true`.
 
@@ -30,13 +30,13 @@ The default demo mode is read-only. Node rejects write requests when `DEMO_READ_
 - `PORT`: Render sets this automatically.
 - `PYTHON_API_URL`: external API base URL; defaults to `https://mediopdserver.onrender.com`.
 - `DEMO_READ_ONLY`: set to `true` for a read-only demo.
-- `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials.
-- `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: optional doctor credentials.
-- `ADMIN_LOGIN_USERNAME` and `ADMIN_LOGIN_PASSWORD`: optional administrator credentials.
+- `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials; default to `psskb` / `psskb`.
+- `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: doctor credentials; default to `psskb` / `psskb`.
+- `ADMIN_LOGIN_USERNAME` and `ADMIN_LOGIN_PASSWORD`: administrator credentials; default to `psskb` / `psskb`.
 
 ## Sessions and security
 
-Sessions are stored in Node process memory. Restarting the service signs everyone out. Keep credentials in hosting secrets and do not enter real patient information. The included login protection is suitable only for a demo, not a production healthcare deployment.
+Sessions are stored in Node process memory. Restarting the service signs everyone out. `psskb` / `psskb` is a public shared demo credential; replace it with unique secrets before public deployment. Do not enter real patient information. The included login protection is suitable only for a demo, not a production healthcare deployment.
 
 ## If deployment fails
 

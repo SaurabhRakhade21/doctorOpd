@@ -23,7 +23,7 @@ export const appointmentBookingMethods = {
     document.querySelector(".topbar-title").textContent = "Doctor Availability & Slot Booking";
     this.setActiveNavigation("doctors");
     const departments = [...new Set(this.doctors.map((doctor) => doctor.specialty))].sort();
-    const action = `<button class="button button-primary" id="confirm-slot-button" disabled>Select Slot &amp; Confirm Booking</button>`;
+    const action = `<button class="button button-primary" id="confirm-slot-button">Select Slot &amp; Confirm Booking</button>`;
     this.main.innerHTML = `
       ${this.pageHeading("Doctor Availability & Slot Booking", "Real-time doctor calendar and time slot selection for OPD consultation.", action)}
       ${this.selectedPatient ? `<section class="panel patient-selected-banner"><div class="doctor-avatar">${this.initials(this.selectedPatient.name)}</div><div class="row-content"><strong>${this.escapeHtml(this.selectedPatient.name)}</strong><span>${this.escapeHtml(this.selectedPatient.uhid || "")} · ${this.escapeHtml(this.selectedPatient.phone)}</span></div><span class="selected-label">Patient selected</span></section>` : `<div class="notice patient-needed-notice">Choose a patient before confirming an appointment. <button class="text-link" data-action="choose-patient">Go to Patient Registration</button></div>`}
@@ -82,7 +82,6 @@ export const appointmentBookingMethods = {
           time: button.dataset.slotTime,
         };
         this.main.querySelector("#availability-list").innerHTML = this.availabilityCards(this.currentAvailability);
-        this.main.querySelector("#confirm-slot-button").disabled = !this.selectedPatient;
         this.connectSlotButtons();
       });
     });

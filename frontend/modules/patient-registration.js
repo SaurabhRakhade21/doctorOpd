@@ -9,7 +9,7 @@ export const patientRegistrationMethods = {
     const patients = searchText.trim()
       ? await this.getJson(`/api/patients?search=${encodeURIComponent(searchText.trim())}`)
       : [];
-    const actions = `<button class="button button-primary" data-action="proceed-doctor" ${this.selectedPatient ? "" : "disabled"}>Proceed to Doctor Selection <span>→</span></button>`;
+    const actions = `<button class="button button-primary" data-action="proceed-doctor">Proceed to Doctor Selection <span>→</span></button>`;
 
     this.main.innerHTML = `
       ${this.pageHeading("Patient Identification & Registration", "Search existing patient records or register a new patient for OPD booking.", actions)}
@@ -61,7 +61,13 @@ export const patientRegistrationMethods = {
         this.renderPatientIdentification(searchText);
       });
     });
-    this.main.querySelector('[data-action="proceed-doctor"]').addEventListener("click", () => this.openDoctorSelection());
+    this.main.querySelector('[data-action="proceed-doctor"]').addEventListener("click", () => {
+      if (!this.selectedPatient) {
+        this.showToast("Select an existing patient or register a new patient first.");
+        return;
+      }
+      this.openDoctorSelection();
+    });
     this.main.querySelector("#new-patient-form").addEventListener("submit", (event) => this.submitNewPatient(event));
     this.applyReadOnlyDemo();
   },

@@ -12,6 +12,14 @@ services:
       - key: LOGIN_USERNAME
         value: psskb
       - key: LOGIN_PASSWORD
-        sync: false
+        value: psskb
+      - key: DOCTOR_LOGIN_USERNAME
+        value: psskb
+      - key: DOCTOR_LOGIN_PASSWORD
+        value: psskb
+      - key: ADMIN_LOGIN_USERNAME
+        value: psskb
+      - key: ADMIN_LOGIN_PASSWORD
+        value: psskb
       - key: PYTHON_API_URL
         value: https://mediopdserver.onrender.com

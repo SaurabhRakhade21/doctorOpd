@@ -37,4 +37,4 @@ The project does not currently ship analytics or a feature-flag system. A/B test
 
 ## Authentication boundary
 
-Doctor and administrator accounts are configured with `DOCTOR_LOGIN_USERNAME` / `DOCTOR_LOGIN_PASSWORD` and `ADMIN_LOGIN_USERNAME` / `ADMIN_LOGIN_PASSWORD`. No doctor or administrator default credentials are created. The current admin/reception accounts are environment-configured shared accounts, not individual staff identities. Before using real patient data or running multiple server instances, replace this demo authentication with a persistent identity/session service, individual accounts, audit logging, and record-level authorization.
+Reception, doctor, and administrator accounts default to the shared demo credentials `psskb` / `psskb`; role-specific environment variables can override them. These public defaults are not safe for a public or production deployment. The current accounts are shared, not individual staff identities. Before using real patient data or running multiple server instances, replace this demo authentication with a persistent identity/session service, individual accounts, audit logging, and record-level authorization.

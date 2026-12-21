@@ -26,12 +26,12 @@ const LOGIN_ACCOUNTS = {
     password: process.env.LOGIN_PASSWORD || "psskb",
   },
   doctor: {
-    username: process.env.DOCTOR_LOGIN_USERNAME || "",
-    password: process.env.DOCTOR_LOGIN_PASSWORD || "",
+    username: process.env.DOCTOR_LOGIN_USERNAME || "psskb",
+    password: process.env.DOCTOR_LOGIN_PASSWORD || "psskb",
   },
   admin: {
-    username: process.env.ADMIN_LOGIN_USERNAME || "",
-    password: process.env.ADMIN_LOGIN_PASSWORD || "",
+    username: process.env.ADMIN_LOGIN_USERNAME || "psskb",
+    password: process.env.ADMIN_LOGIN_PASSWORD || "psskb",
   },
 };
 const PUBLIC_PATHS = new Set([
