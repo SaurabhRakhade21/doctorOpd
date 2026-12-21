@@ -23,7 +23,7 @@ This deployment guide is for the Node.js frontend and login gateway remaining af
 5. If you have an external API, set `PYTHON_API_URL` to its public base URL.
 6. Open the deployed `onrender.com` URL and use the credentials configured for the selected role. With the unchanged demo defaults, all three roles use `psskb` / `psskb`.
 
-The default demo mode is read-only. Node rejects write requests when `DEMO_READ_ONLY=true`.
+The Render Blueprint enables writes for receptionist and administrator accounts so patient registration and appointment booking work. Doctor access remains read-only. Set `DEMO_READ_ONLY=true` to disable write actions for all roles; write requests are sent to the configured external API.
 
 ## Environment variables
 

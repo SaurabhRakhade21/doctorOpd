@@ -103,7 +103,7 @@ The Node server forwards browser requests beginning with `/api/` to `PYTHON_API_
 
 ## Deploy a public demo
 
-The included `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website only. Configure `PYTHON_API_URL` in the hosting platform if an external API is used. Set `DEMO_READ_ONLY=true` for a read-only demo. All roles default to `psskb` / `psskb`; replace those public demo credentials with unique secrets before exposing a deployment, and never use the demo defaults with real patient information.
+The included `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website only. Configure `PYTHON_API_URL` in the hosting platform for the external API. The Render Blueprint enables patient registration and booking for Reception/Admin; those writes are forwarded to that API. Set `DEMO_READ_ONLY=true` to disable writes for every role. All roles default to `psskb` / `psskb`; replace those public demo credentials with unique secrets before exposing a deployment, and never use the demo defaults with real patient information.
 
 ## If something goes wrong
 
