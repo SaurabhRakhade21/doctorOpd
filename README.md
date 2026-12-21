@@ -43,7 +43,7 @@ LOGIN_USERNAME=reception-user LOGIN_PASSWORD=strong-password npm start
 Optional API proxy setting:
 
 ```bash
-PYTHON_API_URL=https://medicore-public-demo.onrender.com npm start
+PYTHON_API_URL=https://mediopdserver.onrender.com npm start
 ```
 
 The doctor and administrator sign-in pages are available at `/doctor/login` and `/admin/login`. Configure `DOCTOR_LOGIN_USERNAME` / `DOCTOR_LOGIN_PASSWORD` and `ADMIN_LOGIN_USERNAME` / `ADMIN_LOGIN_PASSWORD` to enable those accounts. Doctor access is read-only. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts.
@@ -65,13 +65,13 @@ docker compose down
 To forward API requests to an API outside the container:
 
 ```bash
-PYTHON_API_URL=https://medicore-public-demo.onrender.com docker compose up --build -d
+PYTHON_API_URL=https://mediopdserver.onrender.com docker compose up --build -d
 ```
 
 Or create a `.env` file:
 
 ```text
-PYTHON_API_URL=https://medicore-public-demo.onrender.com
+PYTHON_API_URL=https://mediopdserver.onrender.com
 LOGIN_USERNAME=psskb
 LOGIN_PASSWORD=your-password
 ```
@@ -80,14 +80,14 @@ To run the Docker image directly:
 
 ```bash
 docker build -t medicore .
-docker run --rm -p 3000:3000 -e PYTHON_API_URL=https://medicore-public-demo.onrender.com medicore
+docker run --rm -p 3000:3000 -e PYTHON_API_URL=https://mediopdserver.onrender.com medicore
 ```
 
 ## API behavior
 
 The Node server forwards browser requests beginning with `/api/` to `PYTHON_API_URL`. If no API is configured, the app UI may load but API-backed pages show an unavailable-backend response.
 
-- Default API URL: `https://medicore-public-demo.onrender.com`
+- Default API URL: `https://mediopdserver.onrender.com`
 - Health endpoint: `/api/health`
 - Write requests may be disabled with `DEMO_READ_ONLY=true`
 
@@ -142,7 +142,7 @@ npm run dev
 
 Useful environment variables:
 
-- `PYTHON_API_URL`: Python backend URL; defaults to `https://medicore-public-demo.onrender.com`
+- `PYTHON_API_URL`: Python backend URL; defaults to `https://mediopdserver.onrender.com`
 - `DEMO_READ_ONLY`: set to `true` to block write operations
 - `PORT`: Node server port; defaults to `3000`
 - `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist login credentials

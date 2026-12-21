@@ -14,4 +14,4 @@ services:
       - key: LOGIN_PASSWORD
         sync: false
       - key: PYTHON_API_URL
-        value: https://medicore-public-demo.onrender.com
+        value: https://mediopdserver.onrender.com

@@ -9,7 +9,7 @@ services:
       NODE_ENV: development
       APP_ENV: local
       DEMO_READ_ONLY: "false"
-      PYTHON_API_URL: ${PYTHON_API_URL:-https://medicore-public-demo.onrender.com}
+      PYTHON_API_URL: ${PYTHON_API_URL:-https://mediopdserver.onrender.com}
       LOGIN_USERNAME: ${LOGIN_USERNAME:-psskb}
       LOGIN_PASSWORD: ${LOGIN_PASSWORD:-psskb}
     ports:
