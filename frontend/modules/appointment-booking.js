@@ -3,7 +3,7 @@ export const appointmentBookingMethods = {
     try {
       await this.renderDoctorSelection();
     } catch (error) {
-      this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>Check that PostgreSQL and the Python API are running.</div>`;
+      this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>Check that the Java API and PostgreSQL are available.</div>`;
     }
   },
 

@@ -13,6 +13,7 @@ const PORT = process.env.PORT || ENVIRONMENT_CONFIG.port || 3000;
 const PYTHON_API_URL = process.env.PYTHON_API_URL
   || ENVIRONMENT_CONFIG.pythonApiUrl
   || "https://mediopdserver.onrender.com";
+const ADMIN_SERVICE_TOKEN = process.env.ADMIN_SERVICE_TOKEN || "";
 const SESSION_COOKIE = "mediopd_session";
 const SESSION_LENGTH_MS = 30 * 60 * 1000;
 const REMEMBER_SESSION_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
@@ -44,10 +45,10 @@ class SessionStore {
     this.sessions = new Map();
   }
 
-  create(role, rememberMe = false) {
+  create(role, username, rememberMe = false) {
     this.removeExpired();
     const token = crypto.randomBytes(32).toString("hex");
-    this.sessions.set(token, { lastActivity: Date.now(), role, rememberMe });
+    this.sessions.set(token, { lastActivity: Date.now(), role, username, rememberMe });
     return token;
   }
 
@@ -162,7 +163,7 @@ app.get("/health", async (request, response) => {
     const payload = await apiResponse.json();
     return response.status(apiResponse.status).json(payload);
   } catch (error) {
-    return response.status(503).json({ error: "The Python API is not ready." });
+    return response.status(503).json({ error: "The API service is not ready." });
   }
 });
 
@@ -172,7 +173,7 @@ app.get("/api/health", async (request, response) => {
     const payload = await apiResponse.json();
     return response.status(apiResponse.status).json(payload);
   } catch (error) {
-    return response.status(503).json({ error: "The Python API is not ready." });
+    return response.status(503).json({ error: "The API service is not ready." });
   }
 });
 
@@ -228,6 +229,7 @@ app.get("/login.js", (request, response) => {
 app.get("/auth/session", (request, response) => {
   response.json({
     role: request.userSession.role,
+    username: request.userSession.username,
     rememberMe: request.userSession.rememberMe,
     idleTimeoutMs: request.userSession.rememberMe ? REMEMBER_SESSION_LENGTH_MS : SESSION_LENGTH_MS,
   });
@@ -235,7 +237,7 @@ app.get("/auth/session", (request, response) => {
 
 app.post("/auth/keep-alive", (request, response) => response.json({ ok: true }));
 
-app.post("/auth/login", express.json({ limit: "10kb" }), (request, response) => {
+app.post("/auth/login", express.json({ limit: "10kb" }), async (request, response) => {
   const ip = request.ip || "unknown";
   const waitTime = loginLimiter.waitTimeMs(ip);
   if (waitTime > 0) {
@@ -250,20 +252,43 @@ app.post("/auth/login", express.json({ limit: "10kb" }), (request, response) => 
     return response.status(400).json({ error: "Choose a valid sign-in page." });
   }
   const account = LOGIN_ACCOUNTS[role];
-  if (!account.username || !account.password) {
-    return response.status(503).json({ error: "This sign-in is not configured. Contact your administrator." });
+  const username = String(request.body?.username || "").trim();
+  const password = String(request.body?.password || "");
+  let loginUsername = account.username;
+  let authenticated = Boolean(account.username && account.password
+    && safeTextEquals(username, account.username) && safeTextEquals(password, account.password));
+
+  if (!authenticated && ADMIN_SERVICE_TOKEN && username && password) {
+    try {
+      const apiResponse = await fetch(`${PYTHON_API_URL}/api/admin/authenticate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Service-Key": ADMIN_SERVICE_TOKEN,
+        },
+        body: JSON.stringify({ username, password, role }),
+      });
+      if (apiResponse.ok) {
+        const payload = await apiResponse.json();
+        authenticated = Boolean(payload.username);
+        loginUsername = payload.username;
+      } else if (apiResponse.status !== 401) {
+        return response.status(503).json({ error: "Staff sign-in is temporarily unavailable. Try again shortly." });
+      }
+    } catch (error) {
+      console.error("Could not check staff sign-in:", error.message);
+      return response.status(503).json({ error: "Staff sign-in is temporarily unavailable. Try again shortly." });
+    }
   }
 
-  const usernameMatches = safeTextEquals(request.body?.username, account.username);
-  const passwordMatches = safeTextEquals(request.body?.password, account.password);
-  if (!usernameMatches || !passwordMatches) {
+  if (!authenticated) {
     loginLimiter.recordFailure(ip);
     return response.status(401).json({ error: "Username or password is incorrect." });
   }
 
   loginLimiter.clear(ip);
   const rememberMe = role === "admin" && request.body?.remember_me === true;
-  const token = sessions.create(role, rememberMe);
+  const token = sessions.create(role, loginUsername, rememberMe);
   writeSessionCookie(response, request, token, sessions.sessions.get(token));
   return response.json({ ok: true });
 });
@@ -288,31 +313,64 @@ app.get("/app-config", (request, response) => {
     environment: ENVIRONMENT,
     publicUrl: ENVIRONMENT_CONFIG.publicUrl || null,
     role: request.userSession.role,
+    username: request.userSession.username,
   });
 });
 
-// Send browser API requests to the private Python backend.
+// Forward browser API requests to the Java API service.
 app.use("/api", async (request, response) => {
   if (request.userSession.role === "doctor" && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
     return response.status(403).json({ error: "Doctor access is read-only in this workspace." });
   }
+  const isAdminRoute = request.originalUrl.split("?", 1)[0].startsWith("/api/admin/");
+  if (isAdminRoute && request.userSession.role !== "admin") {
+    return response.status(403).json({ error: "Administrator access is required." });
+  }
+  if (isAdminRoute && !ADMIN_SERVICE_TOKEN) {
+    return response.status(503).json({ error: "Admin management is not configured. Set ADMIN_SERVICE_TOKEN in both Render services." });
+  }
+  if (isAdminRoute && request.method === "POST" && request.originalUrl.split("?", 1)[0] === "/api/admin/staff") {
+    const requestedUsername = String(request.body?.username || "").trim().toLowerCase();
+    const reservedUsername = Object.values(LOGIN_ACCOUNTS)
+      .some((account) => account.username.toLowerCase() === requestedUsername);
+    if (reservedUsername) return response.status(409).json({ error: "That username is reserved for a configured sign-in account." });
+  }
   try {
+    const headers = { "Content-Type": "application/json" };
+    if (isAdminRoute) headers["X-Admin-Service-Key"] = ADMIN_SERVICE_TOKEN;
+    const body = request.body || {};
+    if (isAdminRoute && !["GET", "HEAD"].includes(request.method)) body.admin_username = request.userSession.username;
     const apiResponse = await fetch(`${PYTHON_API_URL}${request.originalUrl}`, {
       method: request.method,
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: ["GET", "HEAD"].includes(request.method)
         ? undefined
-        : JSON.stringify(request.body || {}),
+        : JSON.stringify(body),
     });
 
     const responseText = await apiResponse.text();
+    if (isAdminRoute && request.method === "PATCH"
+        && /^\/api\/admin\/staff\/\d+$/.test(request.originalUrl.split("?", 1)[0])
+        && request.body?.is_active === false && apiResponse.ok) {
+      try {
+        const updatedStaff = JSON.parse(responseText).staff;
+        if (updatedStaff?.username) {
+          const revokedUsername = updatedStaff.username.toLowerCase();
+          for (const [token, session] of sessions.sessions) {
+            if (session.username?.toLowerCase() === revokedUsername) sessions.delete(token);
+          }
+        }
+      } catch (error) {
+        console.error("Could not revoke inactive staff sessions:", error.message);
+      }
+    }
     response.status(apiResponse.status);
     response.type(apiResponse.headers.get("content-type") || "application/json");
     response.send(responseText);
   } catch (error) {
-    console.error("Could not reach the Python API:", error.message);
+    console.error("Could not reach the API service:", error.message);
     response.status(502).json({
-      error: "The Python backend is not running. Start it using the README steps.",
+      error: "The Java API service is not running. Check its deployment and API URL.",
     });
   }
 });

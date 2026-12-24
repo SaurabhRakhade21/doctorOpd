@@ -9,6 +9,7 @@ services:
       NODE_ENV: development
       APP_ENV: local
       PYTHON_API_URL: ${PYTHON_API_URL:-https://mediopdserver.onrender.com}
+      ADMIN_SERVICE_TOKEN: ${ADMIN_SERVICE_TOKEN:-}
       LOGIN_USERNAME: ${LOGIN_USERNAME:-psskb}
       LOGIN_PASSWORD: ${LOGIN_PASSWORD:-psskb}
       DOCTOR_LOGIN_USERNAME: ${DOCTOR_LOGIN_USERNAME:-psskb}

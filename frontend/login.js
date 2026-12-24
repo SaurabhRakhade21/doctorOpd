@@ -25,7 +25,7 @@ const roleContent = {
   },
   admin: {
     title: "Administrator sign in",
-    description: "Sign in to manage clinic scheduling and follow-ups.",
+    description: "Sign in to manage clinic staff, doctors, and day-to-day operations.",
     session: "Remember Me keeps this session active for up to 30 days without activity.",
   },
 };

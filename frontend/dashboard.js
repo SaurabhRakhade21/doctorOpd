@@ -3,6 +3,7 @@ import { patientRegistrationMethods } from "./modules/patient-registration.js";
 import { appointmentBookingMethods } from "./modules/appointment-booking.js";
 import { patientHistoryMethods } from "./modules/patient-history.js";
 import { followUpsMethods } from "./modules/follow-ups.js";
+import { adminPanelMethods } from "./modules/admin-panel.js";
 
 class Dashboard {
   constructor() {
@@ -35,7 +36,8 @@ class Dashboard {
     document.querySelector(".user-role-label").textContent = roleLabels[this.role] || "Staff";
     document.querySelector(".workspace-label").textContent = workspaceLabels[this.role] || "Staff workspace";
     document.querySelector(".avatar").textContent = ({ receptionist: "R", doctor: "D", admin: "A" })[this.role] || "S";
-    await this.showPage("dashboard");
+    document.querySelector("#admin-navigation").hidden = this.role !== "admin";
+    await this.showPage(this.role === "admin" ? "admin" : "dashboard");
   }
 
   connectNavigation() {
@@ -67,6 +69,7 @@ class Dashboard {
       history: "Patient History & Medical Records",
       "follow-ups": "Follow-up Management & Notification",
       confirmation: "Appointment Confirmation",
+      admin: "Administration",
     };
     document.querySelector(".topbar-title").textContent = pageTitles[page] || "MediOPD Care";
     this.setActiveNavigation(page);
@@ -79,10 +82,14 @@ class Dashboard {
       if (page === "history") await this.renderHistory();
       if (page === "follow-ups") await this.renderFollowUps();
       if (page === "confirmation") await this.renderConfirmation();
+      if (page === "admin") {
+        if (this.role !== "admin") throw new Error("Administrator access is required.");
+        await this.renderAdminPanel();
+      }
       this.applyRolePermissions();
       this.main.focus({ preventScroll: true });
     } catch (error) {
-      this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>Check that PostgreSQL and the Python API are running.</div>`;
+      this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>Check that the Java API and PostgreSQL are available.</div>`;
     }
   }
 
@@ -182,6 +189,7 @@ Object.assign(
   appointmentBookingMethods,
   patientHistoryMethods,
   followUpsMethods,
+  adminPanelMethods,
 );
 
 export { Dashboard };

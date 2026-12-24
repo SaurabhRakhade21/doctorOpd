@@ -21,3 +21,5 @@ services:
         value: psskb
       - key: PYTHON_API_URL
         value: https://mediopdserver.onrender.com
+      - key: ADMIN_SERVICE_TOKEN
+        sync: false
