@@ -13,9 +13,6 @@ const PORT = process.env.PORT || ENVIRONMENT_CONFIG.port || 3000;
 const PYTHON_API_URL = process.env.PYTHON_API_URL
   || ENVIRONMENT_CONFIG.pythonApiUrl
   || "https://mediopdserver.onrender.com";
-const DEMO_READ_ONLY = process.env.DEMO_READ_ONLY !== undefined
-  ? process.env.DEMO_READ_ONLY === "true"
-  : ENVIRONMENT_CONFIG.demoReadOnly === true;
 const SESSION_COOKIE = "mediopd_session";
 const SESSION_LENGTH_MS = 30 * 60 * 1000;
 const REMEMBER_SESSION_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
@@ -290,7 +287,6 @@ app.get("/app-config", (request, response) => {
   response.json({
     environment: ENVIRONMENT,
     publicUrl: ENVIRONMENT_CONFIG.publicUrl || null,
-    readOnlyDemo: DEMO_READ_ONLY,
     role: request.userSession.role,
   });
 });
@@ -300,12 +296,6 @@ app.use("/api", async (request, response) => {
   if (request.userSession.role === "doctor" && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
     return response.status(403).json({ error: "Doctor access is read-only in this workspace." });
   }
-  if (DEMO_READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
-    return response.status(403).json({
-      error: "This demo is read-only. Changes were not saved.",
-    });
-  }
-
   try {
     const apiResponse = await fetch(`${PYTHON_API_URL}${request.originalUrl}`, {
       method: request.method,

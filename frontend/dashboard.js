@@ -15,7 +15,6 @@ class Dashboard {
     this.lastAppointment = null;
     this.patientHistoryData = null;
     this.editingFollowUp = null;
-    this.readOnlyDemo = false;
     this.isReadOnly = false;
     this.role = "receptionist";
     this.toastTimer = null;
@@ -25,12 +24,10 @@ class Dashboard {
   async start() {
     try {
       const config = await this.getJson("/app-config");
-      this.readOnlyDemo = config.readOnlyDemo === true;
       this.role = config.role || "receptionist";
-      this.isReadOnly = this.readOnlyDemo || this.role === "doctor";
+      this.isReadOnly = this.role === "doctor";
     } catch (error) {
-      // If the server cannot tell us the mode, keep the screen read-only for safety.
-      this.readOnlyDemo = true;
+      // If the server cannot identify the role, keep writes hidden for safety.
       this.isReadOnly = true;
     }
     const roleLabels = { receptionist: "Receptionist", doctor: "Doctor", admin: "Administrator" };
@@ -82,14 +79,14 @@ class Dashboard {
       if (page === "history") await this.renderHistory();
       if (page === "follow-ups") await this.renderFollowUps();
       if (page === "confirmation") await this.renderConfirmation();
-      this.applyReadOnlyDemo();
+      this.applyRolePermissions();
       this.main.focus({ preventScroll: true });
     } catch (error) {
       this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>Check that PostgreSQL and the Python API are running.</div>`;
     }
   }
 
-  applyReadOnlyDemo() {
+  applyRolePermissions() {
     if (!this.isReadOnly) return;
 
     // Keep sample records browseable, but remove controls that suggest saving changes.

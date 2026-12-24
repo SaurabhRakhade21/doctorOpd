@@ -36,7 +36,7 @@ export const patientRegistrationMethods = {
                   <td>${this.escapeHtml(patient.gender || "—")}</td>
                   <td><button class="button button-small ${this.selectedPatient?.id === patient.id ? "button-selected" : "button-primary"}" data-select-patient="${patient.id}">${this.selectedPatient?.id === patient.id ? "Selected ✓" : "Select Patient"}</button></td>
                 </tr>`).join("")}</tbody>
-            </table></div>` : `<div class="patient-search-empty">${searchText.trim() ? (this.readOnlyDemo ? "No matching sample records." : this.isReadOnly ? "No matching records." : "No matching patients. You can register this person using the form.") : "Search by phone number to find an existing patient."}</div>`}
+            </table></div>` : `<div class="patient-search-empty">${searchText.trim() ? (this.isReadOnly ? "No matching records." : "No matching patients. You can register this person using the form.") : "Search by phone number to find an existing patient."}</div>`}
         </section>
         <section class="panel new-patient-panel">
           <div class="section-heading"><div><h2 class="panel-title">Or Register New Patient</h2><p class="panel-subtitle">Enter the patient's basic details to continue.</p></div></div>
@@ -69,7 +69,7 @@ export const patientRegistrationMethods = {
       this.openDoctorSelection();
     });
     this.main.querySelector("#new-patient-form").addEventListener("submit", (event) => this.submitNewPatient(event));
-    this.applyReadOnlyDemo();
+    this.applyRolePermissions();
   },
 
   async submitNewPatient(event) {

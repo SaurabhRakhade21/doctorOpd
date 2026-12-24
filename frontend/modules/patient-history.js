@@ -86,7 +86,7 @@ export const patientHistoryMethods = {
       });
     });
     this.connectEhrActions();
-    this.applyReadOnlyDemo();
+    this.applyRolePermissions();
   },
 
   ehrTabContent(tab) {

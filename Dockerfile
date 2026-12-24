@@ -1,7 +1,6 @@
 FROM node:22-bookworm-slim
 
 ENV NODE_ENV=production \
-    DEMO_READ_ONLY=true \
     APP_ENV=pod
 
 WORKDIR /app

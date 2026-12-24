@@ -58,7 +58,7 @@ export const followUpsMethods = {
         this.renderFollowUps();
       }
     });
-    this.applyReadOnlyDemo();
+    this.applyRolePermissions();
   },
 
   async submitFollowUp(event) {
@@ -130,6 +130,6 @@ export const followUpsMethods = {
         this.renderFollowUpForm({ id: followUp.patient_id, name: followUp.patient_name, phone: followUp.patient_phone, uhid: "" }, followUp, true);
       });
     });
-    this.applyReadOnlyDemo();
+    this.applyRolePermissions();
   },
 };

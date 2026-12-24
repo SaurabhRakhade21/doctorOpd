@@ -1,7 +1,6 @@
 {
   "local": {
     "publicUrl": "https://medicore-public-demo.onrender.com",
-    "pythonApiUrl": "https://mediopdserver.onrender.com",
-    "demoReadOnly": false
+    "pythonApiUrl": "https://mediopdserver.onrender.com"
   }
 }

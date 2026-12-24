@@ -40,7 +40,7 @@ export const appointmentBookingMethods = {
     this.main.querySelector("#confirm-slot-button").addEventListener("click", () => this.submitAppointment());
     this.main.querySelector('[data-action="choose-patient"]')?.addEventListener("click", () => this.showPage("registration"));
     this.connectSlotButtons();
-    this.applyReadOnlyDemo();
+    this.applyRolePermissions();
   },
 
   async reloadAvailability() {

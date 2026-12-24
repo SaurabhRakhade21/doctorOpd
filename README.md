@@ -99,11 +99,10 @@ The Node server forwards browser requests beginning with `/api/` to `PYTHON_API_
 
 - Default API URL: `https://mediopdserver.onrender.com`
 - Health endpoint: `/api/health`
-- Write requests may be disabled with `DEMO_READ_ONLY=true`
 
 ## Deploy a public demo
 
-The included `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website only. Configure `PYTHON_API_URL` in the hosting platform for the external API. The Render Blueprint enables patient registration and booking for Reception/Admin; those writes are forwarded to that API. Set `DEMO_READ_ONLY=true` to disable writes for every role. All roles default to `psskb` / `psskb`; replace those public demo credentials with unique secrets before exposing a deployment, and never use the demo defaults with real patient information.
+The included `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website only. Configure `PYTHON_API_URL` in the hosting platform for the external API. The Render Blueprint enables patient registration and booking for Reception/Admin; those writes are forwarded to that API. Doctor access remains read-only. All roles default to `psskb` / `psskb`; replace those public demo credentials with unique secrets before exposing a deployment, and never use the demo defaults with real patient information.
 
 ## If something goes wrong
 
@@ -153,7 +152,6 @@ npm run dev
 Useful environment variables:
 
 - `PYTHON_API_URL`: Python backend URL; defaults to `https://mediopdserver.onrender.com`
-- `DEMO_READ_ONLY`: set to `true` to block write operations
 - `PORT`: Node server port; defaults to `3000`
 - `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials; default to `psskb`
 - `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: doctor credentials; default to `psskb`

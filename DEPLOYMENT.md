@@ -23,13 +23,12 @@ This deployment guide is for the Node.js frontend and login gateway remaining af
 5. If you have an external API, set `PYTHON_API_URL` to its public base URL.
 6. Open the deployed `onrender.com` URL and use the credentials configured for the selected role. With the unchanged demo defaults, all three roles use `psskb` / `psskb`.
 
-The Render Blueprint enables writes for receptionist and administrator accounts so patient registration and appointment booking work. Doctor access remains read-only. Set `DEMO_READ_ONLY=true` to disable write actions for all roles; write requests are sent to the configured external API.
+The Render Blueprint enables writes for receptionist and administrator accounts so patient registration and appointment booking work. Doctor access remains read-only; doctor sessions cannot create patient records, bookings, or follow-ups.
 
 ## Environment variables
 
 - `PORT`: Render sets this automatically.
 - `PYTHON_API_URL`: external API base URL; defaults to `https://mediopdserver.onrender.com`.
-- `DEMO_READ_ONLY`: set to `true` for a read-only demo.
 - `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials; default to `psskb` / `psskb`.
 - `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: doctor credentials; default to `psskb` / `psskb`.
 - `ADMIN_LOGIN_USERNAME` and `ADMIN_LOGIN_PASSWORD`: administrator credentials; default to `psskb` / `psskb`.

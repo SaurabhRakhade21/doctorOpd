@@ -7,8 +7,6 @@ services:
     dockerContext: .
     healthCheckPath: /login
     envVars:
-      - key: DEMO_READ_ONLY
-        value: "false"
       - key: LOGIN_USERNAME
         value: psskb
       - key: LOGIN_PASSWORD
