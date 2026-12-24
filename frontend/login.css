@@ -126,7 +126,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
 #login-button:hover { background: var(--accent-hover); transform: translateY(-1px); }
-#login-button:disabled { cursor: wait; opacity: .66; transform: none; }
+#login-button:disabled { cursor: progress; opacity: 1; transform: none; }
 .login-role-nav {
   display: flex;
   flex-wrap: wrap;

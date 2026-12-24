@@ -60,7 +60,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .topbar-chip:hover { background: #f8f9fb; }
 .notification-dot { width: 7px; height: 7px; border-radius: 50%; background: #e0b92f; }
 .alert-count { color: #8f7110; font-weight: 700; }
-.user-chip { background: #f1f3f6; }
+.user-chip { background: #fff; }
 .user-chip strong { font-weight: 700; }
 .avatar { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #47546b; background: #dce3ed; font-size: 9px; font-weight: 700; }
 .chevron { color: #778191; font-size: 15px; margin-left: 3px; }
@@ -74,7 +74,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .button:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(30, 42, 60, .08); }
 .button-primary { border-color: var(--navy); color: #fff; background: var(--navy); box-shadow: 0 2px 3px rgba(23, 34, 50, .14); }
 .button-primary:hover { background: #2c3a51; }
-.button:disabled { cursor: not-allowed; opacity: .48; transform: none; box-shadow: none; }
+.button:disabled { cursor: progress; opacity: 1; transform: none; box-shadow: none; }
 .button-small { min-height: 31px; padding: 0 11px; font-size: 11px; }
 
 .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 21px; }
@@ -139,7 +139,8 @@ tbody tr:hover { background: #fafbfc; }
 .slot-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .slot-button { min-height: 31px; padding: 0 9px; border: 1px solid #d5dae2; border-radius: 7px; color: #374357; background: #f7f8fa; font-size: 10px; font-weight: 600; white-space: nowrap; }
 .slot-button:hover { border-color: #aeb8c7; background: #eef1f5; }
-.slot-button.slot-booked, .slot-button:disabled { cursor: not-allowed; color: #9aa1ab; background: #f1f2f4; opacity: .8; }
+.slot-button.slot-booked { border-color: #e6d18a; color: #76570b; background: #fff5cf; }
+.slot-button.slot-booked:hover { border-color: #d9bd58; background: #ffefb0; }
 .slot-button.slot-selected { border-color: var(--navy); color: #fff; background: var(--navy); }
 .patient-needed-notice { margin: 0 0 15px; }
 

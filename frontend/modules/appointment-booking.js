@@ -66,15 +66,20 @@ export const appointmentBookingMethods = {
           <div class="slot-buttons">${slots.map((time) => {
             const booked = doctor.booked_times.includes(time);
             const selected = this.selectedSlot?.doctor_id === doctor.id && this.selectedSlot?.time === time;
-            return `<button class="slot-button ${booked ? "slot-booked" : ""} ${selected ? "slot-selected" : ""}" data-doctor-id="${doctor.id}" data-doctor-name="${this.escapeHtml(doctor.name)}" data-specialty="${this.escapeHtml(doctor.specialty)}" data-slot-time="${time}" ${booked ? "disabled" : ""}>${this.formatTime(time)}${booked ? " (Booked)" : selected ? " (Selected)" : ""}</button>`;
+            return `<button class="slot-button ${booked ? "slot-booked" : ""} ${selected ? "slot-selected" : ""}" data-doctor-id="${doctor.id}" data-doctor-name="${this.escapeHtml(doctor.name)}" data-specialty="${this.escapeHtml(doctor.specialty)}" data-slot-time="${time}" data-booked="${booked}" aria-disabled="${booked}" aria-label="${this.formatTime(time)}${booked ? ", already booked" : selected ? ", selected" : ""}">${this.formatTime(time)}${booked ? " (Booked)" : selected ? " (Selected)" : ""}</button>`;
           }).join("")}</div>
         </article>`;
     }).join("");
   },
 
   connectSlotButtons() {
-    this.main.querySelectorAll("[data-slot-time]:not(:disabled)").forEach((button) => {
+    this.main.querySelectorAll("[data-slot-time]").forEach((button) => {
       button.addEventListener("click", () => {
+        if (button.dataset.booked === "true") {
+          this.showToast(`${this.formatTime(button.dataset.slotTime)} is already booked. Choose another time.`);
+          return;
+        }
+
         this.selectedSlot = {
           doctor_id: Number(button.dataset.doctorId),
           doctor_name: button.dataset.doctorName,
@@ -146,11 +151,29 @@ export const appointmentBookingMethods = {
           <div><span>Date &amp; Time Slot</span><strong>${this.formatDate(appointment.visit_date)} | ${this.formatTime(appointment.appointment_time)}</strong></div>
           <div><span>Consultation Fee</span><strong>$${Number(appointment.fee_amount).toFixed(2)} (${this.escapeHtml(appointment.payment_status)})</strong></div>
         </div>
-        <div class="receipt-note">Booking is saved. SMS and email confirmations are not connected in this demo.</div>
-        <div class="receipt-actions"><button class="button button-primary" data-action="print-ticket">Print Ticket</button><button class="button" data-action="email-ticket">Email Receipt</button></div>
+        <div class="receipt-note">Booking is saved. Email Receipt opens a draft in your email app; SMS delivery is not connected.</div>
+        <div class="receipt-actions"><button class="button button-primary" data-action="print-ticket">Print Ticket</button><button class="button" data-action="email-ticket">Open Email Draft</button></div>
       </section>`;
     this.main.querySelector('[data-action="dashboard"]').addEventListener("click", () => this.showPage("dashboard"));
     this.main.querySelector('[data-action="print-ticket"]').addEventListener("click", () => window.print());
-    this.main.querySelector('[data-action="email-ticket"]').addEventListener("click", () => this.showToast("Email receipts are not connected in this demo."));
+    this.main.querySelector('[data-action="email-ticket"]').addEventListener("click", () => this.openReceiptEmail(appointment));
+  },
+
+  openReceiptEmail(appointment) {
+    const subject = `MediOPD Care appointment receipt ${appointment.booking_reference}`;
+    const body = [
+      "MediOPD Care — OPD appointment receipt",
+      "",
+      `Patient: ${appointment.patient_name}`,
+      `UHID: ${appointment.uhid}`,
+      `Doctor: ${appointment.doctor_name} (${appointment.specialty})`,
+      `Date: ${this.formatDate(appointment.visit_date)}`,
+      `Time: ${this.formatTime(appointment.appointment_time)}`,
+      `Token: #${appointment.token_number}`,
+      `Booking reference: ${appointment.booking_reference}`,
+      `Consultation fee: $${Number(appointment.fee_amount).toFixed(2)} (${appointment.payment_status})`,
+    ].join("\n");
+    const recipient = appointment.email ? encodeURIComponent(appointment.email) : "";
+    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   },
 };
