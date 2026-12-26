@@ -51,7 +51,7 @@ LOGIN_USERNAME=reception-user LOGIN_PASSWORD=strong-password npm start
 Optional API proxy setting:
 
 ```bash
-PYTHON_API_URL=https://mediopdserver.onrender.com npm start
+JAVA=https://mediopdserver.onrender.com npm start
 ```
 
 Admin account creation, doctor management and dynamic staff sign-in also require `ADMIN_SERVICE_TOKEN` to be set to the same private value in the Node frontend and Java API services. The Java service uses its configured `DATABASE_URL` for the persistent staff and activity records. When creating staff in the admin workspace, use a username that does not match one of the environment configured login accounts.

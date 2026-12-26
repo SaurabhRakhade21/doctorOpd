@@ -89,7 +89,11 @@ class Dashboard {
       this.applyRolePermissions();
       this.main.focus({ preventScroll: true });
     } catch (error) {
-      this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>Check that the Java API and PostgreSQL are available.</div>`;
+      const adminConfigurationMissing = error.message.includes("Admin management is not configured");
+      const nextStep = adminConfigurationMissing
+        ? "Set the same ADMIN_SERVICE_TOKEN in the frontend and Java API Render services, then redeploy both."
+        : "Check that the Java API and PostgreSQL are available.";
+      this.main.innerHTML = `<div class="error-state">${this.escapeHtml(error.message)}<br><br>${nextStep}</div>`;
     }
   }
 
