@@ -54,7 +54,7 @@ Optional API proxy setting:
 JAVA=https://mediopdserver.onrender.com npm start
 ```
 
-Admin account creation, doctor management and dynamic staff sign-in also require `ADMIN_SERVICE_TOKEN` to be set to the same private value in the Node frontend and Java API services. The Java service uses its configured `DATABASE_URL` for the persistent staff and activity records. When creating staff in the admin workspace, use a username that does not match one of the environment configured login accounts.
+Admin account creation, doctor management and dynamic staff sign-in use the administrator's existing Node session. The Java API verifies that session with the Node service, so no shared service token needs to be configured. The Java service uses its configured `DATABASE_URL` for persistent staff and activity records. When creating staff in the admin workspace, use a username that does not match one of the environment-configured login accounts.
 
 Doctor access is read-only. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts. `psskb` / `psskb` is a public, shared demo credential: override it before deploying anywhere public, and never use it with real patient information.
 
@@ -82,7 +82,6 @@ Or create a `.env` file:
 
 ```text
 PYTHON_API_URL=https://mediopdserver.onrender.com
-ADMIN_SERVICE_TOKEN=replace-with-the-same-long-random-secret-in-both-services
 LOGIN_USERNAME=psskb
 LOGIN_PASSWORD=psskb
 DOCTOR_LOGIN_USERNAME=psskb
@@ -100,14 +99,14 @@ docker run --rm -p 3000:3000 -e PYTHON_API_URL=https://mediopdserver.onrender.co
 
 ## API behavior
 
-The Node server forwards browser requests beginning with `/api/` to the Java API at `PYTHON_API_URL`. Admin routes are only forwarded with the service token after the Node server confirms an administrator session.
+The Node server forwards browser requests beginning with `/api/` to the Java API at `PYTHON_API_URL`. The Java API verifies administrator requests against the Node session before serving `/api/admin/*` routes.
 
 - Default API URL: `https://mediopdserver.onrender.com`
 - Health endpoint: `/api/health`
 
 ## Deploy a public demo
 
-The included frontend `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website. The Java API has its own Render configuration in the `MediOpdServer` project. Set `ADMIN_SERVICE_TOKEN` to the same long random secret in both Render services to enable the admin workspace and persistent staff sign-in. The Java service must also have its PostgreSQL `DATABASE_URL` configured. All roles default to `psskb` / `psskb`; replace those demo credentials before exposing a deployment.
+The included frontend `Dockerfile`, `start.sh`, and `render.yaml` deploy the Node website. The Java API has its own Render configuration in the `MediOpdServer` project. Admin requests are verified against the Node session, so there is no shared service token to configure. The Java service must have its PostgreSQL `DATABASE_URL` configured. All roles default to `psskb` / `psskb`; replace those demo credentials before exposing a deployment.
 
 ## If something goes wrong
 
@@ -157,7 +156,6 @@ npm run dev
 Useful environment variables:
 
 - `PYTHON_API_URL`: Java backend URL; defaults to `https://mediopdserver.onrender.com`
-- `ADMIN_SERVICE_TOKEN`: shared secret used by the Node frontend and Java API for administrator-only routes
 - `PORT`: Node server port; defaults to `3000`
 - `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials; default to `psskb`
 - `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: doctor credentials; default to `psskb`

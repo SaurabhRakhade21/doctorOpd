@@ -13,7 +13,6 @@ const PORT = process.env.PORT || ENVIRONMENT_CONFIG.port || 3000;
 const PYTHON_API_URL = process.env.PYTHON_API_URL
   || ENVIRONMENT_CONFIG.pythonApiUrl
   || "https://mediopdserver.onrender.com";
-const ADMIN_SERVICE_TOKEN = process.env.ADMIN_SERVICE_TOKEN || "";
 const SESSION_COOKIE = "mediopd_session";
 const SESSION_LENGTH_MS = 30 * 60 * 1000;
 const REMEMBER_SESSION_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
@@ -34,6 +33,7 @@ const LOGIN_ACCOUNTS = {
 };
 const PUBLIC_PATHS = new Set([
   "/login", "/doctor/login", "/admin/login", "/login.css", "/login.js", "/auth/login",
+  "/auth/verify-session",
 ]);
 
 app.disable("x-powered-by");
@@ -191,6 +191,13 @@ app.head("/", (request, response) => {
   response.sendStatus(200);
 });
 
+// The Java API calls this endpoint to verify the session forwarded by this gateway.
+app.post("/auth/verify-session", (request, response) => {
+  const session = sessions.findAndTouch(request.get("X-Session-Token"));
+  if (!session) return response.status(401).json({ error: "Your session ended. Please sign in again." });
+  return response.json({ role: session.role, username: session.username });
+});
+
 // Everything else requires a valid session, including the UI files and API.
 app.use((request, response, next) => {
   if (PUBLIC_PATHS.has(request.path)) return next();
@@ -258,13 +265,12 @@ app.post("/auth/login", express.json({ limit: "10kb" }), async (request, respons
   let authenticated = Boolean(account.username && account.password
     && safeTextEquals(username, account.username) && safeTextEquals(password, account.password));
 
-  if (!authenticated && ADMIN_SERVICE_TOKEN && username && password) {
+  if (!authenticated && username && password) {
     try {
       const apiResponse = await fetch(`${PYTHON_API_URL}/api/admin/authenticate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Admin-Service-Key": ADMIN_SERVICE_TOKEN,
         },
         body: JSON.stringify({ username, password, role }),
       });
@@ -326,9 +332,6 @@ app.use("/api", async (request, response) => {
   if (isAdminRoute && request.userSession.role !== "admin") {
     return response.status(403).json({ error: "Administrator access is required." });
   }
-  if (isAdminRoute && !ADMIN_SERVICE_TOKEN) {
-    return response.status(503).json({ error: "Admin management is not configured. Set ADMIN_SERVICE_TOKEN in both Render services." });
-  }
   if (isAdminRoute && request.method === "POST" && request.originalUrl.split("?", 1)[0] === "/api/admin/staff") {
     const requestedUsername = String(request.body?.username || "").trim().toLowerCase();
     const reservedUsername = Object.values(LOGIN_ACCOUNTS)
@@ -337,7 +340,7 @@ app.use("/api", async (request, response) => {
   }
   try {
     const headers = { "Content-Type": "application/json" };
-    if (isAdminRoute) headers["X-Admin-Service-Key"] = ADMIN_SERVICE_TOKEN;
+    if (isAdminRoute) headers["X-Admin-Session"] = readSessionCookie(request);
     const body = request.body || {};
     if (isAdminRoute && !["GET", "HEAD"].includes(request.method)) body.admin_username = request.userSession.username;
     const apiResponse = await fetch(`${PYTHON_API_URL}${request.originalUrl}`, {
