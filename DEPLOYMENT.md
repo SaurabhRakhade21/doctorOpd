@@ -19,11 +19,11 @@ This guide covers the Node.js frontend/login gateway and its Java API service.
 1. Sign in to Render and choose **New → Blueprint**.
 2. Connect the GitHub repository.
 3. Render finds `render.yaml` and builds with `Dockerfile`.
-4. The Blueprint defaults all three roles to `psskb` / `psskb`. Before making the service public, replace each role's username and password with unique environment secrets.
+4. The Blueprint defaults the administrator login to `psskb` / `psskb`. Before making the service public, replace it with a unique administrator credential. Create doctor and receptionist accounts from the Admin workspace.
 5. Set the frontend `PYTHON_API_URL` to the Java API public base URL.
 6. The Java API verifies administrator sessions against the Node frontend using `ADMIN_SESSION_VERIFY_URL`. The current Render Blueprint sets it to the frontend's `/auth/verify-session` endpoint; it is a URL, not a secret.
 7. Set the Java service's `DATABASE_URL` to the clinic PostgreSQL database.
-8. Open the deployed frontend URL and use the credentials configured for the selected role. With the unchanged demo defaults, all three roles use `psskb` / `psskb`.
+8. Open the deployed frontend URL. Sign in as administrator with the configured administrator credential, then create doctor and receptionist accounts in the Admin workspace before those staff members sign in.
 
 The Render Blueprint enables writes for receptionist and administrator accounts so patient registration and appointment booking work. Doctor access remains read-only; doctor sessions cannot create patient records, bookings, or follow-ups.
 
@@ -31,14 +31,12 @@ The Render Blueprint enables writes for receptionist and administrator accounts 
 
 - `PORT`: Render sets this automatically.
 - `PYTHON_API_URL`: external API base URL; defaults to `https://mediopdserver.onrender.com`.
-- `LOGIN_USERNAME` and `LOGIN_PASSWORD`: receptionist credentials; default to `psskb` / `psskb`.
-- `DOCTOR_LOGIN_USERNAME` and `DOCTOR_LOGIN_PASSWORD`: doctor credentials; default to `psskb` / `psskb`.
 - `ADMIN_LOGIN_USERNAME` and `ADMIN_LOGIN_PASSWORD`: administrator credentials; default to `psskb` / `psskb`.
 - `ADMIN_SESSION_VERIFY_URL`: Node frontend session verification URL used by the Java API. The Java Render Blueprint provides the current frontend URL by default.
 
 ## Sessions and security
 
-Sessions are stored in Node process memory. Restarting the service signs everyone out. `psskb` / `psskb` is a public shared demo credential; replace it with unique secrets before public deployment. Do not enter real patient information. The included login protection is suitable only for a demo, not a production healthcare deployment.
+Sessions are stored in Node process memory. Restarting the service signs everyone out. The administrator `psskb` / `psskb` credential is public demo access; replace it with a unique credential before public deployment. Doctor and receptionist accounts have individual passwords set when an administrator creates them. Do not enter real patient information. The included login protection is suitable only for a demo, not a production healthcare deployment.
 
 ## If deployment fails
 

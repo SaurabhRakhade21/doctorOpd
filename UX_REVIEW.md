@@ -7,7 +7,7 @@
 - Doctor sign-ins are read-only at both the interface and API proxy. Administrator sign-ins can use **Remember Me**, which extends the HttpOnly session cookie and server-side idle limit to 30 days. Doctor and reception sessions remain limited to 30 minutes.
 - The dashboard uses a skip link, exposes the current navigation item to assistive technology, and gives EHR tabs arrow-key, Home and End navigation. Forced-colors and reduced-motion settings are supported.
 - Removed the remote Google Fonts request so page rendering does not wait on a third-party font service. Static assets use ETags and one-hour caching; HTML stays revalidated.
-- No schema change was needed. Accounts are configured in the Node process environment, and sessions remain in memory.
+- Admin workflows use PostgreSQL staff accounts, linked doctor profiles, review history and creator attribution for new patient registrations and bookings. The schema initializer applies the additive columns and tables at API startup; browser sessions still remain in Node process memory.
 
 ## Review findings
 
@@ -37,4 +37,4 @@ The project does not currently ship analytics or a feature-flag system. A/B test
 
 ## Authentication boundary
 
-Reception, doctor, and administrator accounts default to the shared demo credentials `psskb` / `psskb`; role-specific environment variables can override them. These public defaults are not safe for a public or production deployment. The current accounts are shared, not individual staff identities. Before using real patient data or running multiple server instances, replace this demo authentication with a persistent identity/session service, individual accounts, audit logging, and record-level authorization.
+Only the administrator login uses the shared demo credential `psskb` / `psskb`; doctor and receptionist access uses individual accounts created from the Admin workspace. The administrator default is not safe for a public or production deployment. Before using real patient data or running multiple server instances, replace the demo session store with a persistent identity/session service and add record-level authorization.

@@ -36,7 +36,12 @@ class Dashboard {
     document.querySelector(".user-role-label").textContent = roleLabels[this.role] || "Staff";
     document.querySelector(".workspace-label").textContent = workspaceLabels[this.role] || "Staff workspace";
     document.querySelector(".avatar").textContent = ({ receptionist: "R", doctor: "D", admin: "A" })[this.role] || "S";
-    document.querySelector("#admin-navigation").hidden = this.role !== "admin";
+    document.querySelectorAll(".nav-link").forEach((button) => {
+      button.hidden = this.role === "admin"
+        ? button.dataset.page !== "admin"
+        : button.dataset.page === "admin";
+    });
+    document.querySelector("#follow-up-shortcut").hidden = this.role === "admin";
     await this.showPage(this.role === "admin" ? "admin" : "dashboard");
   }
 
@@ -60,6 +65,9 @@ class Dashboard {
   }
 
   async showPage(page) {
+    if (this.role === "admin" && page !== "admin") {
+      throw new Error("Administrator access is limited to the administration workspace.");
+    }
     this.activePage = page;
     if (page === "registration") this.selectedPatient = null;
     const pageTitles = {

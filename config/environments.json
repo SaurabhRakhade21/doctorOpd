@@ -1,5 +1,9 @@
 {
   "local": {
+    "publicUrl": "http://localhost:3000",
+    "pythonApiUrl": "http://localhost:8000"
+  },
+  "pod": {
     "publicUrl": "https://medicore-public-demo.onrender.com",
     "pythonApiUrl": "https://mediopdserver.onrender.com"
   }

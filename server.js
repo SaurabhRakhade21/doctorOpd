@@ -12,20 +12,12 @@ const app = express();
 const PORT = process.env.PORT || ENVIRONMENT_CONFIG.port || 3000;
 const PYTHON_API_URL = process.env.PYTHON_API_URL
   || ENVIRONMENT_CONFIG.pythonApiUrl
-  || "https://mediopdserver.onrender.com";
+  || "http://localhost:8000";
 const SESSION_COOKIE = "mediopd_session";
 const SESSION_LENGTH_MS = 30 * 60 * 1000;
 const REMEMBER_SESSION_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
 const FRONTEND_FOLDER = path.join(__dirname, "frontend");
 const LOGIN_ACCOUNTS = {
-  receptionist: {
-    username: process.env.LOGIN_USERNAME || "psskb",
-    password: process.env.LOGIN_PASSWORD || "psskb",
-  },
-  doctor: {
-    username: process.env.DOCTOR_LOGIN_USERNAME || "psskb",
-    password: process.env.DOCTOR_LOGIN_PASSWORD || "psskb",
-  },
   admin: {
     username: process.env.ADMIN_LOGIN_USERNAME || "psskb",
     password: process.env.ADMIN_LOGIN_PASSWORD || "psskb",
@@ -255,14 +247,14 @@ app.post("/auth/login", express.json({ limit: "10kb" }), async (request, respons
   }
 
   const role = request.body?.role;
-  if (!Object.hasOwn(LOGIN_ACCOUNTS, role)) {
+  if (!["receptionist", "doctor", "admin"].includes(role)) {
     return response.status(400).json({ error: "Choose a valid sign-in page." });
   }
   const account = LOGIN_ACCOUNTS[role];
   const username = String(request.body?.username || "").trim();
   const password = String(request.body?.password || "");
-  let loginUsername = account.username;
-  let authenticated = Boolean(account.username && account.password
+  let loginUsername = account?.username || username;
+  let authenticated = Boolean(account?.username && account?.password
     && safeTextEquals(username, account.username) && safeTextEquals(password, account.password));
 
   if (!authenticated && username && password) {
@@ -278,6 +270,8 @@ app.post("/auth/login", express.json({ limit: "10kb" }), async (request, respons
         const payload = await apiResponse.json();
         authenticated = Boolean(payload.username);
         loginUsername = payload.username;
+      } else if (apiResponse.status === 429) {
+        return response.status(429).json({ error: "Too many attempts. Try again in 15 minutes." });
       } else if (apiResponse.status !== 401) {
         return response.status(503).json({ error: "Staff sign-in is temporarily unavailable. Try again shortly." });
       }
@@ -329,11 +323,25 @@ app.use("/api", async (request, response) => {
     return response.status(403).json({ error: "Doctor access is read-only in this workspace." });
   }
   const isAdminRoute = request.originalUrl.split("?", 1)[0].startsWith("/api/admin/");
+  if (request.userSession.role === "admin" && !isAdminRoute) {
+    return response.status(403).json({ error: "Administrator access is limited to the administration workspace." });
+  }
   if (isAdminRoute && request.userSession.role !== "admin") {
     return response.status(403).json({ error: "Administrator access is required." });
   }
+  const doctorPath = request.originalUrl.split("?", 1)[0];
+  const isDoctorProfileWrite = isAdminRoute
+    && ((request.method === "POST" && doctorPath === "/api/admin/doctors")
+      || (request.method === "PATCH" && /^\/api\/admin\/doctors\/\d+$/.test(doctorPath)));
+  const createsStaffAccess = isDoctorProfileWrite && request.body?.create_login === true;
   if (isAdminRoute && request.method === "POST" && request.originalUrl.split("?", 1)[0] === "/api/admin/staff") {
     const requestedUsername = String(request.body?.username || "").trim().toLowerCase();
+    const reservedUsername = Object.values(LOGIN_ACCOUNTS)
+      .some((account) => account.username.toLowerCase() === requestedUsername);
+    if (reservedUsername) return response.status(409).json({ error: "That username is reserved for a configured sign-in account." });
+  }
+  if (createsStaffAccess) {
+    const requestedUsername = String(request.body?.login_username || "").trim().toLowerCase();
     const reservedUsername = Object.values(LOGIN_ACCOUNTS)
       .some((account) => account.username.toLowerCase() === requestedUsername);
     if (reservedUsername) return response.status(409).json({ error: "That username is reserved for a configured sign-in account." });
@@ -343,6 +351,10 @@ app.use("/api", async (request, response) => {
     if (isAdminRoute) headers["X-Admin-Session"] = readSessionCookie(request);
     const body = request.body || {};
     if (isAdminRoute && !["GET", "HEAD"].includes(request.method)) body.admin_username = request.userSession.username;
+    if (!isAdminRoute && request.method === "POST"
+        && ["/api/patients", "/api/appointments"].includes(request.originalUrl.split("?", 1)[0])) {
+      body.created_by_username = request.userSession.username;
+    }
     const apiResponse = await fetch(`${PYTHON_API_URL}${request.originalUrl}`, {
       method: request.method,
       headers,
@@ -352,13 +364,17 @@ app.use("/api", async (request, response) => {
     });
 
     const responseText = await apiResponse.text();
-    if (isAdminRoute && request.method === "PATCH"
-        && /^\/api\/admin\/staff\/\d+$/.test(request.originalUrl.split("?", 1)[0])
-        && request.body?.is_active === false && apiResponse.ok) {
+    const staffPath = /^\/api\/admin\/staff\/\d+$/.test(request.originalUrl.split("?", 1)[0]);
+    const doctorPath = /^\/api\/admin\/doctors\/\d+$/.test(request.originalUrl.split("?", 1)[0]);
+    const staffWasDeactivated = request.method === "PATCH" && request.body?.is_active === false;
+    const accessWasDeleted = request.method === "DELETE";
+    if (isAdminRoute && ((staffPath && (staffWasDeactivated || accessWasDeleted))
+        || (doctorPath && accessWasDeleted)) && apiResponse.ok) {
       try {
-        const updatedStaff = JSON.parse(responseText).staff;
-        if (updatedStaff?.username) {
-          const revokedUsername = updatedStaff.username.toLowerCase();
+        const payload = JSON.parse(responseText);
+        const usernames = [payload.staff?.username, payload.doctor?.login_username]
+          .filter(Boolean).map((username) => username.toLowerCase());
+        for (const revokedUsername of usernames) {
           for (const [token, session] of sessions.sessions) {
             if (session.username?.toLowerCase() === revokedUsername) sessions.delete(token);
           }

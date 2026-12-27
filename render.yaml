@@ -7,14 +7,6 @@ services:
     dockerContext: .
     healthCheckPath: /login
     envVars:
-      - key: LOGIN_USERNAME
-        value: psskb
-      - key: LOGIN_PASSWORD
-        value: psskb
-      - key: DOCTOR_LOGIN_USERNAME
-        value: psskb
-      - key: DOCTOR_LOGIN_PASSWORD
-        value: psskb
       - key: ADMIN_LOGIN_USERNAME
         value: psskb
       - key: ADMIN_LOGIN_PASSWORD

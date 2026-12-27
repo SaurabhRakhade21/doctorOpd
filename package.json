@@ -5,6 +5,7 @@
   "description": "A beginner-friendly OPD receptionist dashboard",
   "scripts": {
     "start": "node server.js",
+    "start:local": "APP_ENV=local PYTHON_API_URL=http://localhost:8000 node server.js",
     "dev": "node --watch server.js"
   },
   "dependencies": {
