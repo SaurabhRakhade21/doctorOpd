@@ -4,7 +4,7 @@
 
 - Follow-up cancellation now gives the exact **“Action cancelled.”** message, without a page reload. The toast fades away after three seconds and respects reduced-motion settings.
 - Reception, doctor and administrator sign-in pages share one small form and have separate URLs and visual themes. Client-side checks focus the missing field and announce the problem to assistive technology.
-- Doctor sign-ins are read-only at both the interface and API proxy. Administrator sign-ins can use **Remember Me**, which extends the HttpOnly session cookie and server-side idle limit to 30 days. Doctor and reception sessions remain limited to 30 minutes.
+- Doctor sign-ins can manage admission and discharge for patients under their linked doctor profile; other doctor writes remain blocked at the API proxy. Administrator sign-ins can use **Remember Me**, which extends the HttpOnly session cookie and server-side idle limit to 30 days. Doctor and reception sessions remain limited to 30 minutes.
 - The dashboard uses a skip link, exposes the current navigation item to assistive technology, and gives EHR tabs arrow-key, Home and End navigation. Forced-colors and reduced-motion settings are supported.
 - Removed the remote Google Fonts request so page rendering does not wait on a third-party font service. Static assets use ETags and one-hour caching; HTML stays revalidated.
 - Admin workflows use PostgreSQL staff accounts, linked doctor profiles, review history and creator attribution for new patient registrations and bookings. The schema initializer applies the additive columns and tables at API startup; browser sessions still remain in Node process memory.
@@ -14,7 +14,7 @@
 - The app already has responsive breakpoints for phone and tablet layouts. Dense appointment and EHR tables use horizontal scrolling on narrow screens; keep that behavior and check that the first key patient/action columns remain discoverable.
 - There are no image assets to compress. The largest removable front-end dependency was the remote font request. There is no asset bundler, compression middleware, browser performance baseline, analytics integration, or user-feedback collection in this project yet.
 - Each page loads its own data when opened. Queue filtering is local after the dashboard response. Measure API latency before adding caching, since patient and availability data can change during a clinic day.
-- Doctors can currently read the shared patient and clinic data, but the app has no doctor-to-patient assignment model. The doctor role blocks writes; it does not yet scope which records a doctor may read.
+- Doctors can read shared patient and clinic data; current admissions are scoped to the doctor's linked profile. Other patient data is not record-scoped to a doctor profile.
 - The server stores sessions and login rate limits in process memory. A restart clears sessions, and multiple Node instances would not share authentication state.
 
 ## Validation plan

@@ -1,5 +1,9 @@
 export const adminDoctorMethods = {
-  adminDoctorSection(doctors) {
+  adminDoctorSection(doctors, rooms = [], staff = []) {
+    const consultationRooms = rooms.filter((room) => room.room_type === "consultation" && room.is_active && !room.is_deleted);
+    const roomOptions = consultationRooms.map((room) => `<option value="${room.id}">${this.escapeHtml(room.room_code)} · ${this.escapeHtml(room.name)}</option>`).join("");
+    const legacyDoctorAccounts = staff.filter((account) => account.role === "doctor" && !account.doctor_id && !account.is_deleted);
+    const legacyLoginOptions = legacyDoctorAccounts.map((account) => `<option value="${account.id}">${this.escapeHtml(account.username)}${account.is_active ? "" : " (inactive)"}</option>`).join("");
     return `
       <article class="panel admin-section admin-doctor-section">
         <div class="admin-section-heading"><div><h2>Doctors</h2><p>Maintain one doctor profile for booking, room details, qualifications, and optional sign-in access.</p></div></div>
@@ -8,11 +12,12 @@ export const adminDoctorMethods = {
           <label class="field"><span>Specialty</span><input name="specialty" maxlength="100" placeholder="General Medicine" required /></label>
           <label class="field"><span>Qualifications</span><input name="credentials" maxlength="60" placeholder="MBBS, MD" /></label>
           <label class="field"><span>Experience (years)</span><input name="experience_years" type="number" min="0" max="80" step="1" /></label>
-          <label class="field"><span>Room</span><input name="room_number" maxlength="30" placeholder="e.g. 204" /></label>
+          <label class="field"><span>Consultation room</span><select name="room_id"><option value="">No room assigned</option>${roomOptions}</select>${consultationRooms.length ? "" : '<small>Add a consultation room in Rooms &amp; care team first.</small>'}</label>
           <label class="field"><span>Start date</span><input name="start_date" type="date" /></label>
           <label class="field"><span>Next review</span><input name="next_review_date" type="date" /></label>
           <label class="admin-checkbox"><input name="is_available" type="checkbox" checked /><span>Available for appointment booking</span></label>
           <section class="admin-field-wide" id="admin-doctor-login-setup">
+            <label class="field"><span>Link an existing doctor sign-in</span><select name="link_login_staff_id" ${legacyDoctorAccounts.length ? "" : "disabled"}><option value="">${legacyDoctorAccounts.length ? "No existing login selected" : "No unlinked doctor sign-ins"}</option>${legacyLoginOptions}</select><small>Use this to connect a legacy doctor account without changing its password.</small></label>
             <label class="admin-checkbox"><input name="create_login" type="checkbox" /><span>Create a doctor sign-in account</span></label>
             <div id="admin-doctor-login-fields" class="admin-form-grid" hidden>
               <label class="field"><span>Doctor username</span><input name="login_username" autocomplete="off" minlength="3" maxlength="80" pattern="[A-Za-z0-9._-]+" /></label>
@@ -58,6 +63,7 @@ export const adminDoctorMethods = {
     const loginSetup = this.main.querySelector("#admin-doctor-login-setup");
     const loginFields = this.main.querySelector("#admin-doctor-login-fields");
     const createLogin = form.elements.namedItem("create_login");
+    const linkLogin = form.elements.namedItem("link_login_staff_id");
     const loginUsername = form.elements.namedItem("login_username");
     const loginPassword = form.elements.namedItem("login_password");
     const setLoginVisibility = () => {
@@ -65,15 +71,24 @@ export const adminDoctorMethods = {
       loginUsername.required = createLogin.checked;
       loginPassword.required = createLogin.checked;
     };
-    createLogin.addEventListener("change", setLoginVisibility);
+    createLogin.addEventListener("change", () => {
+      if (createLogin.checked) linkLogin.value = "";
+      setLoginVisibility();
+    });
+    linkLogin.addEventListener("change", () => {
+      if (linkLogin.value) createLogin.checked = false;
+      setLoginVisibility();
+    });
 
     const setEdit = (doctor, createAccess = false) => {
       this.adminEditingDoctorId = doctor.id;
-      for (const field of ["name", "specialty", "credentials", "experience_years", "room_number", "start_date", "next_review_date"]) {
+      for (const field of ["name", "specialty", "credentials", "experience_years", "start_date", "next_review_date"]) {
         form.elements.namedItem(field).value = doctor[field] ?? "";
       }
+      form.elements.namedItem("room_id").value = doctor.room_id ?? "";
       form.elements.namedItem("is_available").checked = doctor.is_available;
       createLogin.checked = createAccess;
+      linkLogin.value = "";
       loginUsername.value = "";
       loginPassword.value = "";
       loginSetup.hidden = Boolean(doctor.login_staff_id);
@@ -103,6 +118,7 @@ export const adminDoctorMethods = {
         experience_years: values.experience_years || null,
         is_available: form.elements.namedItem("is_available").checked,
         create_login: createLogin.checked,
+        link_login_staff_id: values.link_login_staff_id || null,
       };
       const editing = this.adminEditingDoctorId;
       try {

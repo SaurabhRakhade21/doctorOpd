@@ -319,7 +319,13 @@ app.get("/app-config", (request, response) => {
 
 // Forward browser API requests to the Java API service.
 app.use("/api", async (request, response) => {
-  if (request.userSession.role === "doctor" && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+  const apiPath = request.originalUrl.split("?", 1)[0];
+  const isAdmissionPath = apiPath === "/api/admissions" || apiPath === "/api/admission-options" || /^\/api\/admissions\/\d+\/discharge$/.test(apiPath);
+  const doctorAdmissionWrite = (request.method === "POST" && (apiPath === "/api/admissions" || /^\/api\/admissions\/\d+\/discharge$/.test(apiPath)));
+  if (isAdmissionPath && request.userSession.role !== "doctor") {
+    return response.status(403).json({ error: "Patient admissions are available to doctor accounts." });
+  }
+  if (request.userSession.role === "doctor" && !["GET", "HEAD", "OPTIONS"].includes(request.method) && !doctorAdmissionWrite) {
     return response.status(403).json({ error: "Doctor access is read-only in this workspace." });
   }
   const isAdminRoute = request.originalUrl.split("?", 1)[0].startsWith("/api/admin/");
@@ -349,6 +355,8 @@ app.use("/api", async (request, response) => {
   try {
     const headers = { "Content-Type": "application/json" };
     if (isAdminRoute) headers["X-Admin-Session"] = readSessionCookie(request);
+    else headers["X-Staff-Username"] = request.userSession.username;
+    if (isAdmissionPath) headers["X-Doctor-Session"] = readSessionCookie(request);
     const body = request.body || {};
     if (isAdminRoute && !["GET", "HEAD"].includes(request.method)) body.admin_username = request.userSession.username;
     if (!isAdminRoute && request.method === "POST"

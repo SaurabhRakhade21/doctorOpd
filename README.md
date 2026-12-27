@@ -14,6 +14,8 @@ The Java Spring Boot backend lives in the separate `MediOpdServer` project. `/ap
 - Follow-up scheduling and saved reminder preferences
 - Administrator workspace with a single doctor profile flow and optional individual doctor sign-in
 - Separate Admin pages for people and access, reviews, and clinic activity
+- Admin-configurable consultation and admission rooms, room capacity, and nurse/compounder roster
+- Doctor admissions with automatic open-bed assignment, care team assignment, current admission list and discharge
 - Doctor and receptionist start dates, next review dates, dated review history and reviewer attribution
 - Last-30-day doctor patient/appointment totals and receptionist registrations/bookings
 - Recent administration activity and clinic overview counts
@@ -21,6 +23,8 @@ The Java Spring Boot backend lives in the separate `MediOpdServer` project. `/ap
 - Sample doctors, patients and appointments
 
 Follow-up SMS, email reminders and receipt emails are visual demo actions only. No messages or payments are sent or collected.
+
+The initial room setup seeds consultation rooms from doctors' current room numbers, two 10-bed general wards, six single-patient AC rooms, and ten single-patient non-AC private rooms. Admin can change room names, types, AC status, capacity and availability. Doctors can admit registered patients and select an active nurse or compounder.
 
 ## Requirements
 
@@ -66,7 +70,7 @@ PYTHON_API_URL=https://mediopdserver.onrender.com npm start
 
 Admin account creation, doctor management and dynamic staff sign-in use the administrator's existing Node session. The Java API verifies that session with the Node service, so no shared service token needs to be configured. The Java service uses its configured `DATABASE_URL` for persistent staff and activity records. When creating staff in the admin workspace, use a username that does not match one of the environment-configured login accounts.
 
-Doctor access is read-only. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts. The administrator `psskb` / `psskb` credential is a public demo credential: override it before deploying anywhere public, and never use it with real patient information.
+Doctors can read clinic records and manage their own admissions; other doctor writes remain blocked. Administrator sign-in supports Remember Me. Sessions are stored in server memory and end when the Node process restarts. The administrator `psskb` / `psskb` credential is a public demo credential: override it before deploying anywhere public, and never use it with real patient information.
 
 ## Run with Docker
 

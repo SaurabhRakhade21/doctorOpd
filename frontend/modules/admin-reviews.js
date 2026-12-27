@@ -12,7 +12,6 @@ export const adminReviewMethods = {
     const unscheduledCount = allSubjects.filter((item) => !item.is_deleted && !item.next_review_date).length;
     return `
       <section class="admin-review-page">
-        <div class="page-heading admin-subpage-heading"><div class="heading-copy"><h1>Reviews</h1><p>Record dated feedback and keep staff start and next review dates in one place. Reviews are submitted by the signed-in administrator and record who submitted them.</p></div></div>
         <section class="stats-grid admin-stats admin-review-stats" aria-label="Review schedule">
           ${this.statCard("Due", dueCount, "!", "Past the next review date")}
           ${this.statCard("Scheduled", upcomingCount, "◷", "Next review date set")}

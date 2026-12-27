@@ -4,6 +4,7 @@ import { appointmentBookingMethods } from "./modules/appointment-booking.js";
 import { patientHistoryMethods } from "./modules/patient-history.js";
 import { followUpsMethods } from "./modules/follow-ups.js";
 import { adminPanelMethods } from "./modules/admin-panel.js";
+import { admissionMethods } from "./modules/admissions.js";
 
 class Dashboard {
   constructor() {
@@ -37,10 +38,13 @@ class Dashboard {
     document.querySelector(".workspace-label").textContent = workspaceLabels[this.role] || "Staff workspace";
     document.querySelector(".avatar").textContent = ({ receptionist: "R", doctor: "D", admin: "A" })[this.role] || "S";
     document.querySelectorAll(".nav-link").forEach((button) => {
+      const page = button.dataset.page;
       button.hidden = this.role === "admin"
-        ? button.dataset.page !== "admin"
-        : button.dataset.page === "admin";
+        ? page !== "admin"
+        : page === "admin" || (page === "admissions" && this.role !== "doctor");
     });
+    const adminSubnav = document.querySelector("#admin-subnav");
+    if (adminSubnav) adminSubnav.hidden = this.role !== "admin";
     document.querySelector("#follow-up-shortcut").hidden = this.role === "admin";
     await this.showPage(this.role === "admin" ? "admin" : "dashboard");
   }
@@ -48,6 +52,17 @@ class Dashboard {
   connectNavigation() {
     document.querySelectorAll(".nav-link").forEach((button) => {
       button.addEventListener("click", () => this.showPage(button.dataset.page));
+    });
+    document.querySelectorAll("#admin-subnav [data-admin-nav]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const view = button.dataset.adminNav;
+        if (this.activePage !== "admin" || !this.adminWorkspaceData) {
+          void this.showPage("admin", view);
+        } else {
+          this.renderAdminWorkspace(view);
+          this.main.focus({ preventScroll: true });
+        }
+      });
     });
     document.querySelector("#follow-up-shortcut").addEventListener("click", () => {
       this.showPage("follow-ups");
@@ -64,7 +79,7 @@ class Dashboard {
     return data;
   }
 
-  async showPage(page) {
+  async showPage(page, adminView = "overview") {
     if (this.role === "admin" && page !== "admin") {
       throw new Error("Administrator access is limited to the administration workspace.");
     }
@@ -76,6 +91,7 @@ class Dashboard {
       doctors: "Doctor Availability & Slot Booking",
       history: "Patient History & Medical Records",
       "follow-ups": "Follow-up Management & Notification",
+      admissions: "Patient admissions",
       confirmation: "Appointment Confirmation",
       admin: "Administration",
     };
@@ -89,10 +105,14 @@ class Dashboard {
       if (page === "doctors") await this.renderDoctors();
       if (page === "history") await this.renderHistory();
       if (page === "follow-ups") await this.renderFollowUps();
+      if (page === "admissions") {
+        if (this.role !== "doctor") throw new Error("Admissions are available to doctor accounts.");
+        await this.renderAdmissions();
+      }
       if (page === "confirmation") await this.renderConfirmation();
       if (page === "admin") {
         if (this.role !== "admin") throw new Error("Administrator access is required.");
-        await this.renderAdminPanel();
+        await this.renderAdminPanel(adminView);
       }
       this.applyRolePermissions();
       this.main.focus({ preventScroll: true });
@@ -197,6 +217,7 @@ Object.assign(
   appointmentBookingMethods,
   patientHistoryMethods,
   followUpsMethods,
+  admissionMethods,
   adminPanelMethods,
 );
 

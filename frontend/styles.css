@@ -51,6 +51,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .nav-link.active { background: #e2e6ec; border-color: #cbd1da; color: #1f2a3b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
 .nav-icon { display: inline-grid; place-items: center; width: 20px; color: #748094; font-size: 17px; }
 .nav-link.active .nav-icon { color: #33435b; }
+.side-subnav { display: grid; gap: 3px; margin: -2px 0 4px 20px; padding-left: 12px; border-left: 1px solid #d5dae2; }
+.side-subnav[hidden] { display: none; }
+.nav-sublink {
+  display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 11px;
+  text-align: left; border: 1px solid transparent; border-radius: 7px; color: #525e70;
+  background: transparent; font-size: 13px; font-weight: 600; transition: 150ms ease; cursor: pointer;
+}
+.nav-sublink:hover { background: #e9edf2; color: #243245; }
+.nav-sublink.active { background: #fff; border-color: #d4dbe5; color: #1d344f; box-shadow: 0 1px 2px rgba(26, 40, 58, .08); }
 .sidebar-footer { display: flex; align-items: center; gap: 9px; margin-top: auto; padding: 16px 11px 5px; border-top: 1px solid #d9dde3; color: #6f7887; font-size: 13px; }
 .desk-dot { width: 8px; height: 8px; border-radius: 50%; background: #47a978; box-shadow: 0 0 0 3px #d8efe1; }
 
@@ -122,17 +131,28 @@ tbody tr:hover { background: #fafbfc; }
 .text-link:hover { color: #174b91; }
 .empty-state { padding: 35px 15px; color: var(--muted); text-align: center; font-size: 13px; }
 
+.admission-layout { display: grid; grid-template-columns: minmax(300px, .85fr) minmax(0, 1.15fr); align-items: start; gap: 16px; }
+.admission-form-panel, .admission-current-panel { min-width: 0; padding: 17px; }
+.admission-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admission-form-grid .field { min-width: 0; }
+.admission-form-grid .field > span { color: #3e4858; font-size: 11px; font-weight: 700; }
+.admission-form-grid .field input, .admission-form-grid .field select { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid #d8dde5; border-radius: 6px; color: var(--ink); background: #fff; font: inherit; }
+.admission-form-grid .field textarea { width: 100%; min-height: 76px; padding: 8px 10px; border: 1px solid #d8dde5; border-radius: 6px; color: var(--ink); font: inherit; resize: vertical; }
+.admission-form-grid .field small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.admission-field-wide { grid-column: 1 / -1; }
+.admission-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.admission-form-actions p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.admission-current-panel table { min-width: 650px; }
+.admission-stats { margin-bottom: 16px; }
+
 .admin-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
-.admin-view-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 5px; border: 1px solid #e1e5eb; border-radius: 9px; background: #f7f8fa; }
-.admin-view-tab { min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #596477; font-size: 11px; font-weight: 700; cursor: pointer; }
-.admin-view-tab:hover { background: #eef1f5; color: #26364b; }
-.admin-view-tab.active { border-color: #d4dbe5; background: #fff; color: #1d344f; box-shadow: 0 1px 2px rgba(26, 40, 58, .08); }
 .admin-view-content { outline: none; }
 .admin-quick-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
 .admin-quick-card { display: flex; min-height: 150px; flex-direction: column; align-items: flex-start; padding: 17px; }
 .admin-quick-card h2 { margin: 0; color: #29364a; font: 700 14px "Manrope", sans-serif; }
 .admin-quick-card p { flex: 1; margin: 8px 0 15px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .admin-quick-card .button { min-height: 34px; font-size: 11px; }
+.admin-facilities-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
 .admin-section { min-width: 0; padding: 17px; }
 .admin-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .admin-section-heading h2 { margin: 0; color: #29364a; font: 700 14px "Manrope", sans-serif; }
@@ -149,6 +169,7 @@ tbody tr:hover { background: #fafbfc; }
 .admin-form-actions .button { min-height: 35px; font-size: 11px; }
 .admin-table-wrap { margin-top: 14px; }
 .admin-table-wrap table { min-width: 510px; }
+.admin-facilities-layout table { min-width: 560px; }
 .admin-table-wrap th, .admin-table-wrap td { padding: 9px 8px; font-size: 10px; }
 .admin-cell-subtext { margin-top: 3px; color: #818a98; font-size: 9px; }
 .admin-state { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 20px; font-size: 9px; font-weight: 700; }
@@ -325,6 +346,8 @@ tbody tr:hover { background: #fafbfc; }
   .brand-mark { width: 27px; height: 27px; }
   .side-nav { display: flex; gap: 5px; margin: 10px -2px 0; padding: 0 2px 3px; overflow-x: auto; }
   .nav-link { flex: 0 0 auto; width: auto; min-height: 35px; padding: 0 10px; font-size: 11px; }
+  .side-subnav { display: flex; flex: 0 0 auto; gap: 5px; margin: 0; padding: 0; border-left: 0; }
+  .nav-sublink { flex: 0 0 auto; width: auto; min-height: 35px; padding: 0 10px; font-size: 11px; white-space: nowrap; }
   .nav-icon { display: none; }
   .sidebar-footer { display: none; }
   .content-shell { width: 100%; margin: 0; }
@@ -345,7 +368,11 @@ tbody tr:hover { background: #fafbfc; }
   .alert-action { align-self: center; padding-inline: 8px; font-size: 10px; }
   .queue-panel { padding: 13px 12px 7px; }
   .section-grid { grid-template-columns: 1fr; }
+  .admission-layout { grid-template-columns: 1fr; }
+  .admission-form-grid { grid-template-columns: 1fr; }
+  .admission-field-wide { grid-column: auto; }
   .admin-layout { grid-template-columns: 1fr; }
+  .admin-facilities-layout { grid-template-columns: 1fr; }
   .admin-quick-nav { grid-template-columns: 1fr; }
   .admin-performance-grid { grid-template-columns: 1fr; }
   .admin-form-grid { grid-template-columns: 1fr; }
@@ -396,7 +423,7 @@ tbody tr:hover { background: #fafbfc; }
 }
 
 @media (forced-colors: active) {
-  .nav-link[aria-current="page"], .button, .status, .toast { border: 1px solid currentColor; }
+  .nav-link[aria-current="page"], .nav-sublink[aria-current="page"], .button, .status, .toast { border: 1px solid currentColor; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
     outline-color: Highlight;
   }

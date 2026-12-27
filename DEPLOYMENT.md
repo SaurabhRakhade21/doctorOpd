@@ -25,7 +25,7 @@ This guide covers the Node.js frontend/login gateway and its Java API service.
 7. Set the Java service's `DATABASE_URL` to the clinic PostgreSQL database.
 8. Open the deployed frontend URL. Sign in as administrator with the configured administrator credential, then create doctor and receptionist accounts in the Admin workspace before those staff members sign in.
 
-The Render Blueprint enables writes for receptionist and administrator accounts so patient registration and appointment booking work. Doctor access remains read-only; doctor sessions cannot create patient records, bookings, or follow-ups.
+The Render Blueprint enables receptionist patient registration and appointment booking. Doctors can admit patients into available configured rooms, assign an active nurse or compounder, and discharge patients; other doctor writes remain blocked. Room inventory and care team members are configured from the Admin workspace.
 
 ## Environment variables
 

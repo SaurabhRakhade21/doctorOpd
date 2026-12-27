@@ -111,7 +111,7 @@ export const adminStaffMethods = {
         });
         dialog.close();
         this.showToast(`Password reset for ${this.adminResetTarget.username}.`);
-        await this.renderAdminPanel("staff");
+        await this.renderAdminPanel(this.adminActiveView || "staff");
       } catch (error) { this.showToast(error.message, 5000); }
     });
   },
