@@ -10,9 +10,9 @@ const ENVIRONMENT_CONFIG = ENVIRONMENT_CONFIGS[ENVIRONMENT] || ENVIRONMENT_CONFI
 
 const app = express();
 const PORT = process.env.PORT || ENVIRONMENT_CONFIG.port || 3000;
-const PYTHON_API_URL = process.env.PYTHON_API_URL
+const PYTHON_API_URL = (process.env.PYTHON_API_URL
   || ENVIRONMENT_CONFIG.pythonApiUrl
-  || "http://localhost:8000";
+  || "http://localhost:8000").replace(/\/+$/, "");
 const SESSION_COOKIE = "mediopd_session";
 const SESSION_LENGTH_MS = 30 * 60 * 1000;
 const REMEMBER_SESSION_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
